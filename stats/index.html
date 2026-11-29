@@ -230,6 +230,12 @@
       <div id="whereBody"><div class="skeleton">Loading…</div></div>
     </section>
 
+    <section class="card" id="source">
+      <h2>Where they came from</h2>
+      <p class="q">Which sites, apps and links bring people to Speeder.</p>
+      <div id="sourceBody"><div class="skeleton">Loading…</div></div>
+    </section>
+
     <section class="card" id="modes">
       <h2>Modes &amp; how far runs get</h2>
       <p class="q">What people play, and where their runs end.</p>
@@ -777,6 +783,15 @@ function renderPlayers(D, dayList) {
   if (opened.length) {
     el.append(sub('How they open the game (visits: ' + fmt(opens) + ')'));
     el.append(bars(opened, { total: opened.reduce((a, r) => a + r.value, 0) }));
+    if (D.T.keys.length > 1) {
+      // v0.24.0: is the share of home-screen opens growing? (the install card's real test)
+      const inApp = D.match('open/').map((x) => x.path).filter((p) => p !== 'open/app' && p !== 'open/browser');
+      el.append(timeChart(D.T, [
+        { name: 'Installed app', color: 'var(--series-1)', data: D.ts('open/app') },
+        { name: 'Browser', color: 'var(--series-2)', data: D.ts('open/browser') },
+        { name: 'An app’s built-in browser', color: 'var(--series-3)', data: D.ts(...inApp) },
+      ], { kind: 'share', label: 'How they open it, share of visits per ' + D.T.per }));
+    }
   }
   el.append(note('Each player event is sent once per device, so these are devices. One catch: two identical phones on the same Wi-Fi in the same few hours look like one visitor to GoatCounter and count once. Counting began fresh on speeder-game.com (Nov 16). Running total counts from the start of the range.'));
 }
@@ -827,6 +842,94 @@ function renderWhere(locs, systems, playLocs) {
   } else b.append(empty(systems ? 'No visits in this range' : 'Systems unavailable'));
   box.append(a, b); el.append(box);
   el.append(note('Visits, from the network connection (GoatCounter never stores addresses). GoatCounter already drops visitors that say they’re bots; the ones above got past that by looking like a normal browser.'));
+}
+
+// ---------- Where they came from (v0.24.0) ----------
+// Two sources: GoatCounter's referrers (the site a visit came from, recorded since day one), and the
+// game's own from/<source> event, sent once per device with its first run (from v0.24.0), which
+// counts real new players rather than visits. The game names sources the same way (visitSource()
+// in index.html); a ?ref=<tag> on a link shows as that tag.
+const SRC_NAMES = {
+  reddit: 'Reddit', google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', tiktok: 'TikTok', instagram: 'Instagram',
+  facebook: 'Facebook', x: 'X / Twitter', youtube: 'YouTube', discord: 'Discord', github: 'GitHub', itch: 'itch.io',
+  snapchat: 'Snapchat', linkedin: 'LinkedIn', bluesky: 'Bluesky', threads: 'Threads', pinterest: 'Pinterest', line: 'Line',
+  challenge: 'Challenge link', 'home-screen': 'Home-screen app', direct: 'Direct', other: 'Other sites',
+};
+const SRC_SITES = [
+  ['reddit', /(^|\.)reddit\.com$|(^|\.)redd\.it$|com\.reddit/], ['google', /(^|\.)google\.[a-z.]+$|googlequicksearchbox|^google$/],
+  ['bing', /(^|\.)bing\.com$/], ['duckduckgo', /duckduckgo/], ['tiktok', /tiktok/], ['instagram', /instagram/],
+  ['facebook', /(^|\.)facebook\.com$|(^|\.)fb\.com$|com\.facebook/], ['x', /(^|\.)t\.co$|(^|\.)twitter\.com$|(^|\.)x\.com$/],
+  ['youtube', /youtube\.com$|youtu\.be$/], ['discord', /discord/], ['github', /github\.com$/], ['itch', /itch\.io$/],
+  ['snapchat', /snapchat/], ['linkedin', /linkedin|lnkd\.in/], ['bluesky', /bsky/], ['threads', /threads\.(net|com)$/],
+];
+function srcName(k) { return SRC_NAMES[k] || ('?ref=' + k); }
+// a GoatCounter referrer name ("www.reddit.com", "android-app://com.reddit.frontpage", "Google", "reddit" from ?ref=) → our source key
+function refKey(name) {
+  let n = String(name || '').trim().toLowerCase();
+  if (!n || n === '(no data)' || n === '(unknown)') return 'direct';
+  if (SRC_NAMES[n] && !/^(direct|other|home-screen)$/.test(n)) return n;
+  n = n.replace(/^[a-z-]+:\/\//, '').split('/')[0];
+  if (/(^|\.)speeder-game\.com$|az-build\.github\.io$/.test(n)) return 'direct';
+  for (const [k, re] of SRC_SITES) if (re.test(n)) return k;
+  if (!n.includes('.')) return n.replace(/[^a-z0-9]+/g, '-').slice(0, 24) || 'other';   // a ?ref= tag
+  return 'other';
+}
+function groupRefs(list) {
+  const m = new Map();
+  for (const x of list || []) { const k = refKey(x.name || x.id); m.set(k, (m.get(k) || 0) + x.count); }
+  return [...m.entries()].map(([k, v]) => ({ key: k, name: srcName(k), value: v })).sort((a, b) => b.value - a.value);
+}
+function renderSource(D, refs, playRefs) {
+  const el = $('sourceBody'); el.textContent = '';
+  // new players, by what first brought them (game event, v0.24.0)
+  const from = D.match('from/').map((x) => ({ key: x.path.slice(5), name: srcName(x.path.slice(5)), value: x.count })).sort((a, b) => b.value - a.value);
+  el.append(sub('New players, by what brought them'));
+  if (from.length) {
+    const total = from.reduce((a, r) => a + r.value, 0);
+    el.append(bars(from.slice(0, 10), { total }));
+    if (D.T.keys.length > 1) {
+      const top = from.slice(0, 3);
+      const colors = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
+      const list = top.map((r, i) => ({ name: r.name, color: colors[i], data: D.ts('from/' + r.key) }));
+      const rest = from.slice(3).map((r) => 'from/' + r.key);
+      if (rest.length) list.push({ name: 'Everything else', color: 'var(--text-muted)', data: D.ts(...rest) });
+      el.append(timeChart(D.T, list, { kind: 'stack', label: 'New players per ' + D.T.per + ', by source', totalName: 'new players' }));
+    }
+    el.append(note('Sent once per device with its first run, so these are real new players (no bots). “Direct” means the visit didn’t say where it came from: typed in, a bookmark, or an app that hides its links (the Reddit and Discord apps often do).'));
+  } else {
+    el.append(empty('Nothing yet: this starts counting with v0.24.0 (Nov 29).'));
+  }
+  // visits, by referring site (GoatCounter, all history)
+  el.append(sub('Sites that sent visits'));
+  const show = (list, emptyText) => {
+    const w = h('div');
+    const g = groupRefs(list);
+    if (!g.length) { w.append(empty(emptyText)); return w; }
+    const total = g.reduce((a, r) => a + r.value, 0);
+    w.append(bars(g.slice(0, 10), { total }));
+    const raw = (list || []).filter((x) => refKey(x.name || x.id) !== 'direct').sort((p, q) => q.count - p.count);
+    if (raw.length) {
+      const ch = h('div', 'chips');
+      for (const x of raw.slice(0, 16)) { const sp = h('span'); sp.append((x.name || x.id) + ': ', Object.assign(h('b'), { textContent: fmt(x.count) })); ch.append(sp); }
+      if (raw.length > 16) ch.append(h('span', null, '+' + (raw.length - 16) + ' more'));
+      w.append(ch);
+    }
+    return w;
+  };
+  if (refs) {
+    if (playRefs) {
+      el.append(switchable({ played: 'Played a run', all: 'All visits' }, 'played', (v) => {
+        const w = h('div');
+        w.append(v === 'played' ? show(playRefs, 'Nobody started a run in this range') : show(refs, 'No visits in this range'));
+        w.append(note(v === 'played' ? 'Visits that started at least one run (real players).' : 'Every visit, including people (or bots) who opened the page and left.'));
+        return w;
+      }));
+    } else {
+      el.append(show(refs, 'No visits in this range'));
+      el.append(note('Couldn’t load the players-only view, so this is every visit.'));
+    }
+  } else el.append(empty('Referring sites unavailable'));
+  el.append(note('Sites only pass on their address, never the page: Reddit shows up as reddit.com, not which subreddit. To tell your posts apart, share a tagged link, e.g. speeder-game.com/?ref=r-webgames for one post and ?ref=r-indiegaming for another. Each tag gets its own row here.'));
 }
 
 function renderModes(D, dayList) {
@@ -1169,6 +1272,18 @@ function renderOther(D) {
     { name: 'Installed', value: D.count('install/done') },
     { name: 'Copied link (in-app browser)', value: D.count('install/copy-link') },
   ]));
+  // v0.24.0: the "Get the best experience" (Home Screen) card on the game-over screen
+  const shownA = D.count('install/nudge/shown/android'), shownI = D.count('install/nudge/shown/iphone');
+  b.append(sub('Home Screen card (game over)'));
+  b.append(bars([
+    { name: 'Shown on Android', value: shownA },
+    { name: '…tapped Install', value: D.count('install/nudge/tapped') },
+    { name: '…and installed', value: D.count('install/nudge/accepted') },
+    { name: 'Shown on iPhone', value: shownI },
+    { name: '…tapped Got it', value: D.count('install/nudge/got-it') },
+    { name: 'Not now (both)', value: D.count('install/nudge/later') },
+  ]));
+  b.append(note('iPhones never say whether someone installed, so watch “Installed app” grow in How they open the game (Players).'));
   box.append(a, b); el.append(box);
   if (D.T.keys.length > 1) {
     el.append(sub('Over time'));
@@ -1227,8 +1342,8 @@ async function render(forceBoards) {
     PARTIAL = false;
     let cached = null;
     try { cached = JSON.parse(store('speeder.stats.cache.' + RANGE) || 'null'); } catch (e) { cached = null; }
-    let hits, locs, systems, playLocs;
-    if (!forceBoards && cached && Date.now() - cached.at < 5 * 60000) ({ hits, locs, systems, playLocs } = cached);
+    let hits, locs, systems, playLocs, refs, playRefs;
+    if (!forceBoards && cached && 'refs' in cached && Date.now() - cached.at < 5 * 60000) ({ hits, locs, systems, playLocs, refs, playRefs } = cached);
     else {
       hits = await loadHits(start, end);
       locs = await loadList('locations', start, end);
@@ -1236,7 +1351,10 @@ async function render(forceBoards) {
       // v0.16.7: countries of visits that started a run (play/warp, play/classic, play/lab). A run needs
       // a touch, so crawlers never get here; comparing with all visits shows which countries are bots.
       playLocs = await loadList('locations', start, end, hits.filter((x) => /^play\/(warp|classic|lab)$/.test(x.path)).map((x) => x.path_id));
-      if (!PARTIAL) store('speeder.stats.cache.' + RANGE, JSON.stringify({ at: Date.now(), hits, locs, systems, playLocs }));
+      // v0.24.0: referring sites, for every visit and for visits that started a run
+      refs = await loadList('toprefs', start, end);
+      playRefs = await loadList('toprefs', start, end, hits.filter((x) => /^play\/(warp|classic|lab)$/.test(x.path)).map((x) => x.path_id));
+      if (!PARTIAL) store('speeder.stats.cache.' + RANGE, JSON.stringify({ at: Date.now(), hits, locs, systems, playLocs, refs, playRefs }));
     }
     const T = timeAxis(start, end, RANGE);
     // start the time axis at the first day with any data (analytics only began in November)
@@ -1247,7 +1365,7 @@ async function render(forceBoards) {
     }
     const D = index(hits, T); lastD = D;
     const dayList = T.keys;
-    for (const [fn, args] of [[renderPlayers, [D, dayList]], [renderWhere, [locs, systems, playLocs]], [renderModes, [D, dayList]], [renderLab, [D]], [renderSound, [D]], [renderSchool, [D]], [renderOther, [D]], [renderAll, [D]]]) {
+    for (const [fn, args] of [[renderPlayers, [D, dayList]], [renderWhere, [locs, systems, playLocs]], [renderSource, [D, refs, playRefs]], [renderModes, [D, dayList]], [renderLab, [D]], [renderSound, [D]], [renderSchool, [D]], [renderOther, [D]], [renderAll, [D]]]) {
       try { fn(...args); } catch (e) { console.error(e); }
     }
     $('stamp').textContent = 'Updated ' + new Date(cached && !forceBoards && Date.now() - cached.at < 5 * 60000 ? cached.at : Date.now()).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });

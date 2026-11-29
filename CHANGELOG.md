@@ -4,6 +4,35 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.24.0] — 2026-11-28
+
+### Home Screen card ("Get the best experience") on the game-over screen; "Where they came from" on the stats page
+
+- **Why:** Adrian asked whether we can tell a home-screen player from a browser player (we already
+  could: `open/app` vs `open/browser`, in "How they open the game") and how to encourage browser
+  players to install. He also asked to see where people come from (after his Reddit post).
+- **Home Screen card** (`#installCard`, `maybeAskInstall()`): on the game-over screen, from the
+  2nd run in a sitting (or a run that beats an earlier best). Never on a first run, never while the
+  name box shows, at most once a day, never again after 3 "Not now"s or once installed
+  (`speeder.installAsk`). Android: only when the browser has its install prompt ready; Install opens
+  it (`runInstallPrompt()`, shared with the title's INSTALL APP). iPhone: Safari can't be asked to
+  install, so the card shows the two taps (Share, Add to Home Screen). Never in the home-screen app or
+  an app's built-in browser. Analytics: `install/nudge/shown/iphone|android`, `tapped`, `accepted`,
+  `dismissed`, `got-it`, `later`.
+- **Where they came from:** each device remembers what first brought it (`speeder.src`,
+  `visitSource()`): a `?ref=<tag>` / `utm_source` on the link, a challenge link, the referring site
+  (Reddit, Google, TikTok…), the home-screen app, an app's built-in browser, or direct. Its first run
+  sends `from/<source>`. A `?ref=` tag is also passed to GoatCounter as the visit's referrer.
+- **Stats page:** new card "Where they came from": new players by source (with a trend) and the
+  sites that sent visits (GoatCounter referrers, all history, "Played a run" vs "All visits").
+  "How they open the game" gets a share-over-time chart (installed app vs browser vs built-in
+  browsers). "Sharing, installs" counts the card.
+- How to play's iPhone install steps mention iOS 26's "Open as Web App" switch, and that the
+  home-screen app keeps its own save on iPhone.
+- New test: `node tests/install.mjs "$PWD"`. Classic and Warp Run play exactly as before.
+
+---
+
 ## [0.23.2] — 2026-11-27
 
 ### Performance first: Warp Run back on the old track; no audio at all while muted; Redline lighter

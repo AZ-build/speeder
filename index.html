@@ -192,6 +192,30 @@
     border-radius: 12px;
     padding: 10px 14px;
   }
+  /* v0.24.0: "put it on your home screen" card on the game-over screen */
+  .install-card {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    width: 100%;
+    max-width: 320px;
+    margin: 2px auto 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(41, 243, 255, 0.55);
+    background: linear-gradient(180deg, rgba(41, 243, 255, 0.12), rgba(255, 43, 214, 0.08));
+    box-shadow: 0 0 18px rgba(41, 243, 255, 0.18);
+    color: #e9e1ff;
+    text-align: left;
+    animation: celebrateIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .install-card .ic-head { display: flex; align-items: center; gap: 10px; }
+  .install-card .ic-head img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .install-card .ic-title { font-weight: 800; font-size: 15px; color: #fff; }
+  .install-card .ic-body { font-size: 13px; line-height: 1.45; color: #cbbcf2; margin-top: 2px; }
+  .install-card ol { margin: 10px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; }
+  .install-card ol b { color: #fff; }
+  .install-card .ic-share { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; color: var(--cyan); }
+  .install-card .row { margin-top: 10px; }
+  .install-card .row > .btn { flex: 1; min-height: 40px; padding-left: 10px; padding-right: 10px; }
   .linkbtn {
     pointer-events: auto;
     font: inherit;
@@ -786,6 +810,21 @@
   </div>
   <div class="status" id="saveStatus" aria-live="polite"></div>
   <div class="stack hidden" id="labVote"></div>
+  <div class="install-card hidden" id="installCard" role="group" aria-labelledby="icTitle">
+    <div class="ic-head">
+      <img src="icons/icon-192.png" alt="">
+      <div>
+        <div class="ic-title" id="icTitle">Get the best experience</div>
+        <div class="ic-body">Add Speeder to your Home Screen to play full screen, with no browser bars in the way. One tap to ride. Free, no app store.</div>
+      </div>
+    </div>
+    <ol class="hidden" id="icSteps"></ol>
+    <div class="row">
+      <button class="btn primary hidden" id="icInstall" type="button">Install</button>
+      <button class="btn hidden" id="icGotIt" type="button">Got it</button>
+      <button class="btn ghost" id="icLater" type="button">Not now</button>
+    </div>
+  </div>
   <div class="stack">
     <button class="btn primary" id="againBtn">Ride again</button>
     <button class="btn share" id="shareBtn">
@@ -928,7 +967,7 @@
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5 l5 11 12 1 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -1 z" fill="none" stroke="#ffd23c" stroke-width="2" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">Points</div><div>You score for distance (faster = more), plus points for everything you destroy and AIR bonuses. Each mode has its own world leaderboard. It opens on the top 50 players (each player&rsquo;s best run); tap Runs to see the top 50 runs, where one player can hold several spots, or Mine for your best runs on this phone. Share a run to challenge a friend.</div></div></div>
     <h3 id="helpInstall">Put it on your Home Screen</h3>
     <p class="hnote">Speeder installs like an app: full screen, its own icon, and it works with no signal. It&rsquo;s free and there&rsquo;s no app store.</p>
-<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><rect x="13" y="4" width="18" height="36" rx="4" fill="none" stroke="#29f3ff" stroke-width="2"/><path d="M22 26 V14 M17 18 l5 -5 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">iPhone and iPad</div><div>1. Open the game in <b>Safari</b> (Chrome works too).<br>2. Tap the <b>Share</b> button (the square with an arrow). On newer iPhones it&rsquo;s inside the <b>&bull;&bull;&bull;</b> menu next to the address.<br>3. Scroll down and tap <b>Add to Home Screen</b>. If you don&rsquo;t see it, tap <b>View More</b>.<br>4. Tap <b>Add</b>. Play from the new icon.</div></div></div>
+<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><rect x="13" y="4" width="18" height="36" rx="4" fill="none" stroke="#29f3ff" stroke-width="2"/><path d="M22 26 V14 M17 18 l5 -5 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">iPhone and iPad</div><div>1. Open the game in <b>Safari</b> (Chrome works too).<br>2. Tap the <b>Share</b> button (the square with an arrow). On newer iPhones it&rsquo;s inside the <b>&bull;&bull;&bull;</b> menu next to the address.<br>3. Scroll down and tap <b>Add to Home Screen</b>. If you don&rsquo;t see it, tap <b>View More</b>.<br>4. Keep <b>Open as Web App</b> switched on if you see it, and tap <b>Add</b>. Play from the new icon.<br><i>On iPhone the home-screen app keeps its own save, so your name and best score in Safari don&rsquo;t move over: set your name again in Settings.</i></div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><rect x="13" y="4" width="18" height="36" rx="4" fill="none" stroke="#b6ff2e" stroke-width="2"/><circle cx="22" cy="14" r="1.6" fill="#fff"/><circle cx="22" cy="20" r="1.6" fill="#fff"/><circle cx="22" cy="26" r="1.6" fill="#fff"/></svg><div class="htxt"><div class="hname">Android</div><div>1. Open the game in <b>Chrome</b>.<br>2. Tap <b>INSTALL APP</b> on the title screen if you see it.<br>3. Otherwise tap the <b>&#8942;</b> menu (top right) and choose <b>Install app</b> or <b>Add to Home screen</b>.</div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="8" width="32" height="28" rx="5" fill="none" stroke="#ff5fe0" stroke-width="2"/><path d="M16 22 h12 M24 18 l4 4 -4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">Opened from TikTok, Instagram and the like?</div><div>Those apps show links in their own built-in browser, which can&rsquo;t install anything. Tap their <b>&bull;&bull;&bull;</b> or share menu and choose <b>Open in browser</b> (or <b>Open in Safari</b>), then follow the steps above. No such option? Copy the link and paste it into Safari or Chrome.</div></div></div>
   </div>
@@ -1026,7 +1065,7 @@ const JUMP_G = 16;           // gravity while airborne
 const JUMP_VY = (JUMP_G * JUMP_T * JUMP_T / 2 - RAMP_H) / JUMP_T;   // launch speed that lands after JUMP_T
 const UNIT_M = 1.4;         // one world unit, in "meters", for display only
 const FONT = 'Orbitron, system-ui, -apple-system, sans-serif';
-const VERSION = '0.23.2';
+const VERSION = '0.24.0';
 
 // Game modes (v0.8). CLASSIC is the original endless run, exactly as it was in v0.7.7.
 // WARP RUN is the new one: five worlds with their own look and hazards, a warp gate
@@ -1257,6 +1296,42 @@ function isInstalled() {
   } catch (e) { return false; }
 }
 const OPEN_MODE = isInstalled() ? 'app' : IN_APP ? IN_APP.toLowerCase() : 'browser';
+// v0.24.0: where this visit came from, for the stats page's "Where they came from". In order:
+// a ?ref=<name> (or utm_source) on the link, so Adrian can tag his own posts
+// (speeder-game.com/?ref=reddit-webgames); a challenge link; the site that linked here; the
+// home-screen app; the built-in browser of an app; otherwise "direct" (typed in, a bookmark, or
+// an app that hides where its links go). Read now, before the challenge code tidies the address.
+const REF_PARAM = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    return (q.get('ref') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+  } catch (e) { return ''; }
+})();
+const REF_SITES = [
+  ['reddit', /(^|\.)reddit\.com$|(^|\.)redd\.it$|com\.reddit/], ['google', /(^|\.)google\.[a-z.]+$|googlequicksearchbox/],
+  ['bing', /(^|\.)bing\.com$/], ['duckduckgo', /duckduckgo/], ['tiktok', /tiktok/], ['instagram', /instagram/],
+  ['facebook', /(^|\.)facebook\.com$|(^|\.)fb\.com$|com\.facebook/], ['x', /(^|\.)t\.co$|(^|\.)twitter\.com$|(^|\.)x\.com$/],
+  ['youtube', /youtube\.com$|youtu\.be$/], ['discord', /discord/], ['github', /github\.com$/], ['itch', /itch\.io$/],
+  ['snapchat', /snapchat/], ['linkedin', /linkedin|lnkd\.in/], ['bluesky', /bsky/], ['threads', /threads\.(net|com)$/],
+];
+function visitSource() {
+  if (REF_PARAM) return REF_PARAM;
+  if (/[?&]c=\d/.test(location.search)) return 'challenge';
+  let host = '';
+  try {
+    const r = document.referrer || '';
+    host = r.startsWith('android-app://') ? r.slice(14).split('/')[0] : r ? new URL(r).hostname.toLowerCase() : '';
+  } catch (e) { host = ''; }
+  if (host && host !== location.hostname && !/(^|\.)speeder-game\.com$|az-build\.github\.io$/.test(host)) {
+    for (const [name, re] of REF_SITES) if (re.test(host)) return name;
+    return 'other';
+  }
+  if (isInstalled()) return 'home-screen';
+  if (IN_APP) return IN_APP.toLowerCase();
+  return 'direct';
+}
+const VISIT_SRC = visitSource();
+if (!storeGet('speeder.src')) storeSet('speeder.src', VISIT_SRC);   // what first brought this device here
 const GCQ = [];
 // Where a run ended, for analytics: [upper edge in km, label] pairs, smallest first. A run goes in
 // the first bucket whose edge it's under (Warp's "1-3" really runs to 3.4 km); past the last edge
@@ -1291,7 +1366,10 @@ function trackOnce(key, path, title) {
   return true;
 }
 function trackPlayerRun() {
-  trackOnce('speeder.played', 'player/first-run', 'Player: first run on this device');
+  if (trackOnce('speeder.played', 'player/first-run', 'Player: first run on this device')) {
+    const src = storeGet('speeder.src') || VISIT_SRC;   // v0.24.0
+    track('from/' + src, 'New player came from: ' + src);
+  }
   const day = new Date().toISOString().slice(0, 10);
   if (storeGet('speeder.playDay') !== day) {
     storeSet('speeder.playDay', day);
@@ -1328,7 +1406,8 @@ function trackNamed() {
     const gc = window.goatcounter;
     if (!gc || typeof gc.count !== 'function') return;
     // one page view per opening (without the ?c= challenge bits in the address)
-    try { gc.count({ path: location.pathname, title: 'Speeder' }); } catch (e) { /* ignore */ }
+    // (v0.24.0: a ?ref= tag is passed on as the referrer, because the address may already be tidied)
+    try { gc.count(REF_PARAM ? { path: location.pathname, title: 'Speeder', referrer: REF_PARAM } : { path: location.pathname, title: 'Speeder' }); } catch (e) { /* ignore */ }
     while (GCQ.length) { try { gc.count(GCQ.shift()); } catch (e) { /* ignore */ } }
   };
   document.head.appendChild(s);
@@ -11911,6 +11990,7 @@ function showOver() {
   const needsName = !lab && !SET.name && score > 0;
   $('nameBox').classList.toggle('hidden', !needsName);
   if (needsName) $('nameInput').value = '';
+  maybeAskInstall(run.isBest && prevBest > 0, needsName);   // v0.24.0
   celebrate(run);
   // A Lab run is a test drive: it is never checked against, or sent to, a world leaderboard,
   // and there is nothing to share. It asks what you thought of the experiments instead.
@@ -12503,18 +12583,86 @@ window.addEventListener('beforeinstallprompt', (e) => {
   deferredPrompt = e;
   $('installBtn').classList.remove('hidden');
 });
-$('installBtn').addEventListener('click', async (e) => {
-  e.stopPropagation();
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  try {
-    const choice = await deferredPrompt.userChoice;
-    track('install/' + (choice && choice.outcome === 'accepted' ? 'accepted' : 'dismissed'), 'Install button: ' + (choice && choice.outcome));
-  } catch (err) { /* ignore */ }
+// The browser's own install prompt (Chrome, Edge, Samsung Internet; never iPhone). Returns true if accepted.
+async function runInstallPrompt(from) {
+  if (!deferredPrompt) return false;
+  const p = deferredPrompt;
   deferredPrompt = null;
   $('installBtn').classList.add('hidden');
+  let ok = false;
+  try {
+    p.prompt();
+    const choice = await p.userChoice;
+    ok = !!choice && choice.outcome === 'accepted';
+    track('install/' + (ok ? 'accepted' : 'dismissed'), 'Install button: ' + (choice && choice.outcome));
+    if (from === 'card') track('install/nudge/' + (ok ? 'accepted' : 'dismissed'), 'Install card: browser prompt ' + (ok ? 'accepted' : 'dismissed'));
+  } catch (err) { /* ignore */ }
+  return ok;
+}
+$('installBtn').addEventListener('click', (e) => { e.stopPropagation(); runInstallPrompt('title'); });
+window.addEventListener('appinstalled', () => {
+  track('install/done', 'Installed to the home screen');
+  const a = installAsk(); a.done = 1; storeSet(ASK_KEY, JSON.stringify(a));
 });
-window.addEventListener('appinstalled', () => track('install/done', 'Installed to the home screen'));
+
+// v0.24.0: the install card on the game-over screen. Players who play in a browser are asked once
+// they're into it: from their 2nd run in a sitting (or a run that beat an earlier best), never on a
+// first run, never while the name box is showing (one ask at a time), at most once a day, and
+// never again after three "Not now"s or once it's installed. Android: one tap opens the browser's
+// install prompt (only offered when the browser has one ready, which also means it isn't installed
+// already). iPhone: Safari has no install button for web pages, so the card shows the taps to make.
+// Kept on the device in speeder.installAsk: { day, shown, later, done }.
+const ASK_KEY = 'speeder.installAsk';
+const ASK_MAX_LATER = 3;
+let askRuns = 0;
+function installAsk() {
+  try { const a = JSON.parse(storeGet(ASK_KEY) || '{}'); return a && typeof a === 'object' ? a : {}; } catch (e) { return {}; }
+}
+function installAskKind() {
+  if (isInstalled() || IN_APP) return '';
+  if (deferredPrompt) return 'prompt';
+  if (IS_IOS) return 'ios';
+  return '';
+}
+function maybeAskInstall(beatBest, nameShowing) {
+  const card = $('installCard');
+  card.classList.add('hidden');
+  askRuns++;
+  const kind = installAskKind();
+  if (!kind || nameShowing) return;
+  if (askRuns < 2 && !beatBest) return;
+  const a = installAsk();
+  const today = new Date().toISOString().slice(0, 10);
+  if (a.done || (a.later || 0) >= ASK_MAX_LATER || a.day === today) return;
+  a.day = today; a.shown = (a.shown || 0) + 1;
+  storeSet(ASK_KEY, JSON.stringify(a));
+  const steps = $('icSteps');
+  if (kind === 'ios') {
+    const share = '<svg class="ic-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    steps.innerHTML = '<li>Tap <b>Share</b> ' + share + ' (on newer iPhones it’s in the <b>•••</b> menu by the address)</li>' +
+      '<li>Tap <b>Add to Home Screen</b> (under <b>View More</b> if you don’t see it), then <b>Add</b></li>';
+  } else steps.innerHTML = '';
+  steps.classList.toggle('hidden', kind !== 'ios');
+  $('icInstall').classList.toggle('hidden', kind !== 'prompt');
+  $('icGotIt').classList.toggle('hidden', kind !== 'ios');
+  card.classList.remove('hidden');
+  track('install/nudge/shown/' + (kind === 'ios' ? 'iphone' : 'android'), 'Install card shown (' + (kind === 'ios' ? 'iPhone steps' : 'install button') + ')');
+}
+function closeInstallCard(why) {
+  $('installCard').classList.add('hidden');
+  if (why === 'later' || why === 'got-it') {
+    const a = installAsk(); a.later = (a.later || 0) + 1; storeSet(ASK_KEY, JSON.stringify(a));
+    track('install/nudge/' + why, why === 'later' ? 'Install card: Not now' : 'Install card: Got it (iPhone steps)');
+  }
+}
+$('icInstall').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  track('install/nudge/tapped', 'Install card: tapped Install');
+  const ok = await runInstallPrompt('card');
+  closeInstallCard(ok ? 'installed' : 'later');
+});
+$('icGotIt').addEventListener('click', (e) => { e.stopPropagation(); closeInstallCard('got-it'); });
+$('icLater').addEventListener('click', (e) => { e.stopPropagation(); closeInstallCard('later'); });
 
 // v0.6.3: one line of install help on the title screen, matched to the phone and browser.
 // Built-in browsers (TikTok, Instagram…) can't install, so those get a "open in your

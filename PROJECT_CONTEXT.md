@@ -26,10 +26,10 @@ vote. **Read `LAB.md` before adding or changing an experiment.**
 
 | Field | Value |
 |-------|-------|
-| **Current Version** | v0.23.2 |
+| **Current Version** | v0.24.0 |
 | **Phase** | Prototype / Exploration (friends playing; Warp Run reworked in v0.9 after Adrian's first playtest, needs another; the Lab added in v0.10; its experiments, JUMP, SKY RAMPS, HYPERLANE and MUSIC (v0.18; Redline v0.22), and its test setup are untested on a phone) |
 | **Started** | 2026-10-30 |
-| **Last Updated** | 2026-11-27 |
+| **Last Updated** | 2026-11-28 |
 | **GitHub Repo** | `AZ-build/speeder`, live at https://speeder-game.com/ (custom domain since v0.12.9; the old https://az-build.github.io/speeder/ address redirects there) |
 
 ---
@@ -255,6 +255,7 @@ steering sensitivity in `steerSensitivity()` · `GUN_MAX` / `GUN_PERKS` gun leve
 `MUSIC_VOL` / `MUSIC_RATE_MAX` music level and top tempo · `sfx` (in the Sound section) each effect's file, volume and pitch (retuned in v0.22.0; `true` as the last argument = the soft bus) · `SFX_SOFT_HZ` / `SFX_FOLLOW` the soft bus's top end and how it follows Redline's level · `duckMusic()` how far and how long the music dips under a big sound · `ENGINE_VOL` / `ENGINE_VOL_LAB` engine hum, and under the Lab's music · `AU.limit` the final limiter ·
 `PART_MAX` particle cap · `QUALS[].fx` / `QUALS[].gloss` particle amount and glossy road per graphics level · `DRONE_MESH` / `RAM_MESH` / `TURRET_BASE` / `TURRET_HEAD` enemy models · `drawGloss()` road reflections · `drawShield()` shield bubble · `G.slowmo` wreck slow motion ·
 `kmBucket()` / `WARP_KM` / `CLASSIC_KM` / `LAB_KM` the distance buckets in analytics (match the stats page) · `LOOP_CAP` highest loop number in analytics · `trackRunNumber()` the exact run counter (`runs/<mode>/<n>`) · `GC_CODE` analytics on/off (GoatCounter site code, now `speeder`; dashboard https://speeder.goatcounter.com, and our own at https://speeder-game.com/stats/) · `trackOnce()` / `trackPlayerRun()` / `trackNamed()` the once-per-device player counts · `TOP_AGE_*` how long a downloaded leaderboard is reused ·
+`ASK_KEY` / `ASK_MAX_LATER` / `maybeAskInstall()` the Home Screen card on game over (when it shows, how many "Not now"s end it) · `visitSource()` / `REF_SITES` where a visit came from (`speeder.src`, `from/<source>`; the stats page's `SRC_SITES` must match) ·
 `WIND_SIGN_Y` where the WIND sign sits (`drawWindSign()`) · `FEEDBACK` / `FB_MAX` / `FB_GAP` / `FB_DAY` feedback collection, note length, time between notes and notes a day per device ·
 `choosePowers()` how often each gate appears · `BARRIERS` / `BARRIER_GAP` which patterns can't follow each other and the space after them · `BOARD_N` leaderboard size · `PLAYERS_PAGE` / `PLAYERS_MAX_READ` / `TOP_AGE_PLAYERS` how the Players view reads runs (page size, most runs read, how long it's reused).
 
@@ -264,7 +265,7 @@ steering sensitivity in `steerSensitivity()` · `GUN_MAX` / `GUN_PERKS` gun leve
 
 ### Testing hooks
 
-Automated checks live in `tests/`: `bash tests/same-as-before.sh` (Classic and Warp Run play exactly as in the last commit), `node tests/lab.mjs "$PWD"` (the Lab), `node tests/lane.mjs "$PWD"` (the hyperlane), `node tests/soak.mjs "$PWD"` (a bot plays long Lab runs), `node tests/tutorial.mjs "$PWD"` (an autopilot plays all of Flight School), `node tests/fairplay.mjs` (anti-cheat, name filter, hide list; serves the game at a pretend web address with a stand-in Firebase), `node tests/touch.mjs "$PWD"` (a resting or creeping second finger never steers), `node tests/keyboard.mjs "$PWD"` (name boxes stay above a phone keyboard), `node tests/music.mjs "$PWD"` (the Lab's MUSIC, Sunset Drive option, played in real time with audio over http), `node tests/studio.mjs "$PWD"` (the Studio and Studio songs in the Lab), `node tests/board.mjs "$PWD"` (the leaderboard's Players and Runs views), `node tests/redline.mjs "$PWD"` (the Lab's Redline soundtrack: rules, tempo cap, variety, cost, a real run). Run all twelve before publishing.
+Automated checks live in `tests/`: `bash tests/same-as-before.sh` (Classic and Warp Run play exactly as in the last commit), `node tests/lab.mjs "$PWD"` (the Lab), `node tests/lane.mjs "$PWD"` (the hyperlane), `node tests/soak.mjs "$PWD"` (a bot plays long Lab runs), `node tests/tutorial.mjs "$PWD"` (an autopilot plays all of Flight School), `node tests/fairplay.mjs` (anti-cheat, name filter, hide list; serves the game at a pretend web address with a stand-in Firebase), `node tests/touch.mjs "$PWD"` (a resting or creeping second finger never steers), `node tests/keyboard.mjs "$PWD"` (name boxes stay above a phone keyboard), `node tests/music.mjs "$PWD"` (the Lab's MUSIC, Sunset Drive option, played in real time with audio over http), `node tests/studio.mjs "$PWD"` (the Studio and Studio songs in the Lab), `node tests/board.mjs "$PWD"` (the leaderboard's Players and Runs views), `node tests/redline.mjs "$PWD"` (the Lab's Redline soundtrack: rules, tempo cap, variety, cost, a real run), `node tests/install.mjs "$PWD"` (the Home Screen card and visit sources). Run all thirteen before publishing.
 
 **Since v0.17.0 the hooks below only exist with test tools on:** add `?dev` to the address on the live site (e.g. https://speeder-game.com/?dev; it stays on for that tab and shows "TEST TOOLS ON"), or open the game from a file / localhost (the tests do). Runs with test tools on never reach a world board, and analytics is off. The game's own names (`G`, `SET`, `TUT`...) are no longer global: use `SPEEDER.inside(() => G.d)` to run code inside the game.
 
@@ -411,6 +412,18 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 ## Session Notes
 
 See `CHANGELOG.md` for a full session-by-session history.
+
+**Home Screen card and traffic sources (v0.24.0, 2026-11-28):**
+- Adrian asked how to get browser players onto the home screen, and where people come from (after
+  his Reddit post brought 370+ players). Game-over card from the 2nd run (see CHANGELOG); new stats
+  card "Where they came from". **Tell Adrian:** tag future posts with `?ref=` (e.g.
+  speeder-game.com/?ref=r-webgames), since sites only pass on "reddit.com", never the subreddit.
+- **Known iPhone catch:** the home-screen app has its own storage, separate from Safari. An iPhone
+  player who installs loses their name, best scores and player ID (the board may show them twice) and
+  is counted as a new player again. Idea not built: a "move my save" code copied in Safari and pasted
+  in the app. **Ask Adrian** whether it's worth it.
+- Watch: `install/nudge/...` in "Sharing, installs" and the Installed app share in "How they open
+  the game". If "Not now" dominates, show it later (e.g. after a 3rd run) or less often.
 
 **Performance first (v0.23.2, 2026-11-27):** Adrian: Redline in Warp Run "did drain battery";
 "performance is priority". Warp Run back on the old track; Redline back in the Lab only, ~56%
