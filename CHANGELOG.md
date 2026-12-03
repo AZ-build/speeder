@@ -4,6 +4,50 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.25.0] — 2026-12-02
+
+### Five new takes on Redline for the Lab, and a page to preview and vote on them
+
+- **Why:** Adrian: "we only have two options for music on the lab... can we create like 5 different
+  songs that are similar but a little different to the current song? Maybe one more space, one more
+  hard core, one more chill, one synth wave. And a way to preview each and give thumbs up or thumbs
+  down." Then: "Make sure these don't need to be loaded unless they are selected. After I have a few
+  that I like I'll want them in the settings for users to choose their music options from."
+- **Redline has styles now** (`audio/redline.js`): every sound, pattern and rule that made Redline
+  Redline is a setting in `REDLINE` (tempo range, keys, chords, riffs, the kick, clap, snare, hats,
+  pads, stabs, bass, arpeggio and lead sounds, kick/clap/bass patterns, swing, echo, mix, pump, build).
+  A song is a small file in `audio/songs/` that changes some of them (`mergeStyle()` fills in the
+  rest). Redline itself is unchanged (renders before and after differ only by rounding noise).
+- **The five songs** (all keep Redline's build: low start, a layer a world, tempo with your speed,
+  all in for the Warden, a key change each loop, new riffs at the top):
+  - **Starfall** (space): half-time claps, soft round kick, wide shimmering pads, a sine-ish lead,
+    sonar pings all the way up, long echoes, the sci-fi "I to II" chord move. 90-120 BPM.
+  - **Afterburner** (hard): D minor (i bVI bIII bVII), a distorted kick that pumps everything, a
+    driven bass, a distorted saw lead, double kicks at the top. 112-142 BPM.
+  - **Drift** (chill): swung, warm 7th chords, a soft kick with a half-time snap, a long round bass,
+    eighth-note e-piano-ish arpeggio, no crash every phrase. 82-104 BPM.
+  - **Neon Highway** (80s synthwave): a gated snare on 2 and 4, the root-and-octave eighth bass,
+    brassy pads, a square-and-saw lead with wide vibrato, tom fills. 92-118 BPM.
+  - **Afterglow** (deep house, the fifth pick, from Adrian's e-Jamz taste): four-on-the-floor, a
+    warm bass between the kicks, organ stabs, 7th chords, a deep pump. 112-124 BPM.
+- **Only loaded when picked:** the engine still only loads when a Redline-family song is the
+  soundtrack, and each song's file only when it's the one picked (`rlLoad()`, `RL_SONGS`). The
+  service worker keeps a song once it has been fetched, so it still plays offline.
+- **In the Lab:** MUSIC → Soundtrack now cycles Redline, Starfall, Afterburner, Drift, Neon Highway,
+  Afterglow, Sunset Drive. Game-over votes come per song as before (`lab/vote/music.<song>/...`), and
+  `lab/music/<song>/loop-<n>` says how far a run got. A minor-key song retunes the pickups to its
+  major chord (`pickup`, `pickupSemis()`).
+- **Preview page:** https://speeder-game.com/songs/ (not linked from the game, `noindex`). Each song
+  plays live through the real engine as a ride squeezed into ~3 minutes (worlds 1-5, the Warden,
+  loop 2, a hyperlane, top speed); tap a stage to jump there; thumbs up or down; nothing is sent until
+  Submit (`music/vote/<song>/up|down`, `music/submit`). Results: stats page → Sound votes → Songs.
+- Same cost as Redline (rendered in 2-2.5% of real time in headless Chrome), levels matched to
+  Redline (`gain` in each file). `preview.mjs` takes `STYLE=<song>`.
+- New test: `node tests/songs.mjs "$PWD"`; `tests/redline.mjs` adds a run on Afterburner. Classic
+  and Warp Run play exactly as before.
+
+---
+
 ## [0.24.0] — 2026-11-28
 
 ### Home Screen card ("Get the best experience") on the game-over screen; "Where they came from" on the stats page

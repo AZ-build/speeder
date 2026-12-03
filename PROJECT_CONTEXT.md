@@ -26,10 +26,10 @@ vote. **Read `LAB.md` before adding or changing an experiment.**
 
 | Field | Value |
 |-------|-------|
-| **Current Version** | v0.24.0 |
+| **Current Version** | v0.25.0 |
 | **Phase** | Prototype / Exploration (friends playing; Warp Run reworked in v0.9 after Adrian's first playtest, needs another; the Lab added in v0.10; its experiments, JUMP, SKY RAMPS, HYPERLANE and MUSIC (v0.18; Redline v0.22), and its test setup are untested on a phone) |
 | **Started** | 2026-10-30 |
-| **Last Updated** | 2026-11-28 |
+| **Last Updated** | 2026-12-02 |
 | **GitHub Repo** | `AZ-build/speeder`, live at https://speeder-game.com/ (custom domain since v0.12.9; the old https://az-build.github.io/speeder/ address redirects there) |
 
 ---
@@ -190,9 +190,11 @@ Full guide, experiment list, results guide and the recipe for adding one: **`LAB
   one power-up orb per lane. The road waits while you're in it. Compared: **flying style**,
   Barrel rolls (the speeder rolls its top toward where it's going, flips on dives, a fast swipe
   spins it round) vs Smooth banks (never upside down).
-- **Experiment 4, MUSIC (v0.18, Studio songs v0.20, Redline v0.22):** music that builds world by
+- **Experiment 4, MUSIC (v0.18, Studio songs v0.20, Redline v0.22, sister songs v0.25):** music that builds world by
   world. Option **Soundtrack**: **Redline** (default; Claude's live-synth track, `audio/redline.js`;
-  it was Warp Run's music in v0.23.0-0.23.1, rolled back for battery) or **Sunset Drive** (the
+  it was Warp Run's music in v0.23.0-0.23.1, rolled back for battery), its five sister songs
+  (v0.25: **Starfall** space, **Afterburner** hard, **Drift** chill, **Neon Highway** synthwave,
+  **Afterglow** deep house; `audio/songs/`, each downloaded only when picked) or **Sunset Drive** (the
   recordings). "My Studio songs" only on a device that opened the hidden Studio. Details in `LAB.md`.
 - **Test setup (v0.11):** a card in the Lab panel, not an experiment: **Start on loop 1-6**
   (the run begins at that loop's speed, difficulty and score multiplier) and **Fully loaded**
@@ -224,7 +226,8 @@ Speeder/
 ├── social/                ← card-bg.jpg (score card artwork, 1080x1350) and share-wide.jpg (link preview, 1200x630)
 ├── stats/index.html       ← private stats page (speeder-game.com/stats/): GoatCounter API + leaderboards; not part of the game
 ├── CNAME                  ← the custom domain (speeder-game.com) for GitHub Pages; never delete
-├── audio/                 ← sound effects, engine loop, music + CREDITS.md (all CC0); lab-music/ = Sunset Drive I-V for the Lab (v0.18.0); redline.js = the Redline synth and arrangement (v0.22.0)
+├── audio/                 ← sound effects, engine loop, music + CREDITS.md (all CC0); lab-music/ = Sunset Drive I-V for the Lab (v0.18.0); redline.js = the Redline synth and arrangement (v0.22.0), with styles since v0.25.0; songs/ = Redline's sister songs (v0.25.0), one small settings file each
+├── songs/index.html       ← song preview page (speeder-game.com/songs/, v0.25.0): play each Redline-family song, thumbs up/down, Submit
 ├── studio/                ← the Speeder Studio (v0.20.0): index.html (the page) and engine.js (synth + sequencer, also used by the Lab)
 ├── sound-picker/          ← page for auditioning new sounds (speeder-game.com/sound-picker/), its files and tools; see its README.md; tools/redline/preview.mjs renders a Redline listening preview
 ├── README.md              ← how to play it locally and publish it
@@ -265,7 +268,7 @@ steering sensitivity in `steerSensitivity()` · `GUN_MAX` / `GUN_PERKS` gun leve
 
 ### Testing hooks
 
-Automated checks live in `tests/`: `bash tests/same-as-before.sh` (Classic and Warp Run play exactly as in the last commit), `node tests/lab.mjs "$PWD"` (the Lab), `node tests/lane.mjs "$PWD"` (the hyperlane), `node tests/soak.mjs "$PWD"` (a bot plays long Lab runs), `node tests/tutorial.mjs "$PWD"` (an autopilot plays all of Flight School), `node tests/fairplay.mjs` (anti-cheat, name filter, hide list; serves the game at a pretend web address with a stand-in Firebase), `node tests/touch.mjs "$PWD"` (a resting or creeping second finger never steers), `node tests/keyboard.mjs "$PWD"` (name boxes stay above a phone keyboard), `node tests/music.mjs "$PWD"` (the Lab's MUSIC, Sunset Drive option, played in real time with audio over http), `node tests/studio.mjs "$PWD"` (the Studio and Studio songs in the Lab), `node tests/board.mjs "$PWD"` (the leaderboard's Players and Runs views), `node tests/redline.mjs "$PWD"` (the Lab's Redline soundtrack: rules, tempo cap, variety, cost, a real run), `node tests/install.mjs "$PWD"` (the Home Screen card and visit sources). Run all thirteen before publishing.
+Automated checks live in `tests/`: `bash tests/same-as-before.sh` (Classic and Warp Run play exactly as in the last commit), `node tests/lab.mjs "$PWD"` (the Lab), `node tests/lane.mjs "$PWD"` (the hyperlane), `node tests/soak.mjs "$PWD"` (a bot plays long Lab runs), `node tests/tutorial.mjs "$PWD"` (an autopilot plays all of Flight School), `node tests/fairplay.mjs` (anti-cheat, name filter, hide list; serves the game at a pretend web address with a stand-in Firebase), `node tests/touch.mjs "$PWD"` (a resting or creeping second finger never steers), `node tests/keyboard.mjs "$PWD"` (name boxes stay above a phone keyboard), `node tests/music.mjs "$PWD"` (the Lab's MUSIC, Sunset Drive option, played in real time with audio over http), `node tests/studio.mjs "$PWD"` (the Studio and Studio songs in the Lab), `node tests/board.mjs "$PWD"` (the leaderboard's Players and Runs views), `node tests/redline.mjs "$PWD"` (the Lab's Redline soundtrack: rules, tempo cap, variety, cost, a real run), `node tests/install.mjs "$PWD"` (the Home Screen card and visit sources), `node tests/songs.mjs "$PWD"` (Redline's sister songs and the songs/ page). Run all fourteen before publishing.
 
 **Since v0.17.0 the hooks below only exist with test tools on:** add `?dev` to the address on the live site (e.g. https://speeder-game.com/?dev; it stays on for that tab and shows "TEST TOOLS ON"), or open the game from a file / localhost (the tests do). Runs with test tools on never reach a world board, and analytics is off. The game's own names (`G`, `SET`, `TUT`...) are no longer global: use `SPEEDER.inside(() => G.d)` to run code inside the game.
 
@@ -412,6 +415,17 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 ## Session Notes
 
 See `CHANGELOG.md` for a full session-by-session history.
+
+**Five sister songs for Redline (v0.25.0, 2026-12-02):**
+- Adrian: only two music options in the Lab; asked for five songs like Redline but different (space,
+  hard core, chill, synthwave; Claude picked deep house as the fifth, from his e-Jamz taste), a way to
+  preview and vote, and that they only load when selected. Built as styles of the Redline engine
+  (see LAB.md, MUSIC). Preview and vote: https://speeder-game.com/songs/ (Submit sends the votes).
+- **Next, from Adrian:** once he likes a few, put them in **Settings** as a music choice for everyone.
+  Before that: battery and frame rate on a real phone (Redline left Warp Run for battery in v0.23.2),
+  and decide what the default is and whether sound stays off by default.
+- **Ask Adrian:** which ones he likes after listening (votes on the stats page → Sound votes → Songs),
+  and whether any should be tweaked (tempo, how hard, how chill) before going to Settings.
 
 **Home Screen card and traffic sources (v0.24.0, 2026-11-28):**
 - Adrian asked how to get browser players onto the home screen, and where people come from (after

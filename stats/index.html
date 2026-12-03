@@ -250,7 +250,7 @@
 
     <section class="card" id="sound">
       <h2>Sound votes</h2>
-      <p class="q">Picks and answers sent from the sound picker (speeder-game.com/sound-picker/). Only sent when someone taps Submit.</p>
+      <p class="q">Picks and answers sent from the sound picker (speeder-game.com/sound-picker/) and song votes from speeder-game.com/songs/. Only sent when someone taps Submit.</p>
       <div id="soundBody"><div class="skeleton">Loading…</div></div>
     </section>
 
@@ -325,7 +325,7 @@ const LAB_EXP = {
   jump: { name: 'JUMP', opts: [{ flick: 'Flick up', tap: '2nd finger' }, { charges: 'Earned charges', free: 'Unlimited' }] },
   ramps: { name: 'SKY RAMPS', opts: [] },
   lane: { name: 'HYPERLANE', opts: [{ roll: 'Barrel rolls', bank: 'Smooth banks' }] },
-  music: { name: 'MUSIC', opts: [{ redline: 'Redline', sunset: 'Sunset Drive', studio: 'Studio songs' }] },
+  music: { name: 'MUSIC', opts: [{ redline: 'Redline', starfall: 'Starfall', afterburner: 'Afterburner', drift: 'Drift', 'neon-highway': 'Neon Highway', afterglow: 'Afterglow', sunset: 'Sunset Drive', studio: 'Studio songs' }] },
 };
 
 // ---------- small helpers ----------
@@ -1118,7 +1118,7 @@ const SOUND_QS = {
 function renderSound(D) {
   const el = $('soundBody'); el.textContent = '';
   const lead = h('div', 'chips'); const s0 = h('span'); s0.append('Submitted: ', Object.assign(h('b'), { textContent: fmt(D.count('sound/submit')) })); lead.append(s0); el.append(lead);
-  if (!D.match('sound/').length) { el.append(empty('No sound votes in this range')); return; }
+  if (!D.match('sound/').length) { el.append(empty('No sound votes in this range')); renderSongVotes(D, el); return; }
   for (const [id, name, opts] of SOUND_TABS) {
     const rows = Object.entries(opts).map(([k, label]) => ({ name: label, value: D.count('sound/pick/' + id + '/' + k) }));
     const total = rows.reduce((a, r) => a + r.value, 0);
@@ -1139,6 +1139,17 @@ function renderSound(D) {
     }
   }
   el.append(note('One vote per device per pick; changing a pick and submitting again adds a vote for the new one.'));
+  renderSongVotes(D, el);
+}
+// v0.25.0: thumbs up/down from the song preview page (speeder-game.com/songs/)
+function renderSongVotes(D, el) {
+  el.append(sub('Songs (speeder-game.com/songs/, ' + fmt(D.count('music/submit')) + ' submitted)'));
+  const SONG_NAMES = { redline: 'Redline', starfall: 'Starfall (space)', afterburner: 'Afterburner (hard)', drift: 'Drift (chill)', 'neon-highway': 'Neon Highway (synthwave)', afterglow: 'Afterglow (deep house)' };
+  if (!D.match('music/vote/').length) el.append(empty('No song votes in this range'));
+  else for (const [k, label] of Object.entries(SONG_NAMES)) {
+    const up = D.count('music/vote/' + k + '/up'), down = D.count('music/vote/' + k + '/down');
+    el.append(h('p', 'note', label + ': 👍 ' + fmt(up) + ' · 👎 ' + fmt(down)));
+  }
 }
 function renderSchool(D) {
   const el = $('schoolBody'); el.textContent = '';

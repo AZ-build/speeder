@@ -2,6 +2,7 @@
 // squeezed into a few minutes (each world a few bars, a Warden, a loop handoff, a hyperlane, then
 // top speed with its riff and fill variations). Writes a WAV and prints the loudness of each part.
 //   node sound-picker/tools/redline/preview.mjs "$PWD" out.wav
+// STYLE=starfall (any file in audio/songs/) renders that song instead of Redline.
 import http from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -23,9 +24,10 @@ const page = await browser.newPage();
 page.on('pageerror', (e) => console.error('pageerror', e.message));
 page.on('console', (m) => console.log('[page]', m.text()));
 await page.goto(base + '/sound-picker/tools/redline/blank.html').catch(() => {});
-const plan = JSON.parse(process.env.PLAN || 'null');
-const res = await page.evaluate(async (plan) => {
+const plan = JSON.parse(process.env.PLAN || 'null'), style = process.env.STYLE || '';
+const res = await page.evaluate(async ([plan, style]) => {
   const R = await import('/audio/redline.js');
+  const St = style ? (await import('/audio/songs/' + style + '.js')).default : null;
   const sr = 44100;
   // the journey: [bars, state, label]
   const J = plan || [
@@ -47,10 +49,12 @@ const res = await page.evaluate(async (plan) => {
   const keys = [...new Set(J.map((j) => R.keyOfLoop(j[1].loop)))];
   const make = async (len) => {
     const oc = new OC(2, Math.ceil(len * sr), sr);
-    const P = new R.Redline(oc, oc.destination, undefined, true);
+    const P = new R.Redline(oc, oc.destination, undefined, true, St);
     for (const k of keys) await P.prepare(k);
     return { oc, P };
   };
+  const tmp = new R.Redline(new OC(1, 128, sr), null, undefined, true, St);
+  const bpmFor = (v) => (tmp.bpmFor ? tmp.bpmFor(v) : R.bpmFor(v));
   const stateAt = (bars) => {
     let i = 0, acc = 0;
     return (b) => {
@@ -58,7 +62,7 @@ const res = await page.evaluate(async (plan) => {
       const [n, s] = J[i], f = (b - acc) / Math.max(1, n - 1);
       const sp = s.speed[0] + (s.speed[1] - s.speed[0]) * Math.min(1, (b - acc) / Math.max(1, n));
       const last = b - acc === n - 1 && i < J.length - 1 && !J[i + 1][1].boss_noeta;
-      return { loop: s.loop, world: s.world, boss: !!s.boss, lane: !!s.lane, frac: f, speed: sp, gateEta: last ? 240 / R.bpmFor(sp) * 0.6 : Infinity };
+      return { loop: s.loop, world: s.world, boss: !!s.boss, lane: !!s.lane, frac: f, speed: sp, gateEta: last ? 240 / bpmFor(sp) * 0.6 : Infinity };
     };
   };
   const ev = [];
@@ -102,7 +106,7 @@ const res = await page.evaluate(async (plan) => {
   const u8 = new Uint8Array(pcm.buffer);
   for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   return { cpu, parts, dur: buf.duration, pcm: btoa(bin), sr, fills: bars.filter((b) => b.fill).map((b) => b.fill + '@' + b.level), riffs: [...new Set(bars.map((b) => b.riff + '/' + b.prog))], events: ev2.filter((e) => e.type !== 'bar').map((e) => e.type + (e.level != null ? e.level : '') + '@' + e.time.toFixed(1)) };
-}, plan);
+}, [plan, style]);
 const raw = Buffer.from(res.pcm, 'base64');
 const hdr = Buffer.alloc(44);
 hdr.write('RIFF', 0); hdr.writeUInt32LE(36 + raw.length, 4); hdr.write('WAVE', 8); hdr.write('fmt ', 12);

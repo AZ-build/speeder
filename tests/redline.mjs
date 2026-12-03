@@ -105,17 +105,16 @@ const newPage = async (init) => {
   const S = (fn, arg) => page.evaluate(fn, arg);
   const IN = (code) => page.evaluate((c) => SPEEDER.inside(c), code);
   const wait = (ms) => page.waitForTimeout(ms);
-  ok('panel: the Soundtrack choice is Redline by default, Sunset Drive the other', await S(() => {
+  const cyc = await S(() => {
     SPEEDER.openPanel('lab');
-    const chip = document.getElementById('labOpt_music_song');
-    const t = chip && chip.textContent;
-    chip.click();
-    const t2 = document.getElementById('labOpt_music_song').textContent;
-    document.getElementById('labOpt_music_song').click();
-    const t3 = document.getElementById('labOpt_music_song').textContent;
+    const seen = [document.getElementById('labOpt_music_song').textContent];
+    for (let i = 0; i < 9; i++) { document.getElementById('labOpt_music_song').click(); seen.push(document.getElementById('labOpt_music_song').textContent); if (seen[seen.length - 1] === seen[0]) break; }
     SPEEDER.closePanel();
-    return t === 'Redline' && t2 === 'Sunset Drive' && t3 === 'Redline';
-  }));
+    return seen;
+  });
+  ok('panel: the Soundtrack choice is Redline by default, then the five new songs and Sunset Drive', cyc.join(',') === 'Redline,Starfall,Afterburner,Drift,Neon Highway,Afterglow,Sunset Drive,Redline', cyc);
+  const reqs = [];
+  page.on('request', (q) => reqs.push(new URL(q.url()).pathname));
   ok('panel: no Studio choice or mention on a phone that never opened the Studio', await S(() => { SPEEDER.openPanel('lab'); const s = !/Studio/.test(document.getElementById('lab').innerText); SPEEDER.closePanel(); return s; }));
   await S(() => { SPEEDER.SET.sound = true; SPEEDER.SET.music = true; SPEEDER.SET.volume = 80; });
   await IN(`() => { audioInit(); }`);
@@ -186,7 +185,20 @@ const newPage = async (init) => {
   await S(() => { SPEEDER.labSet('music', 'song', 'sunset'); SPEEDER.setMode('lab'); SPEEDER.startGame(); SPEEDER.G.invuln = 1e9; });
   await page.waitForFunction(() => SPEEDER.LM.cur, null, { timeout: 15000 }).catch(() => {});
   ok('Sunset Drive choice: plays the Sunset Drive files, no Redline', await IN(`() => LM.kind === 'sunset' && !!LM.cur && !RL.player`));
-  await S(() => { SPEEDER.labSet('music', 'song', 'redline'); SPEEDER.G.invuln = 0; SPEEDER.die(); });
+  ok('a Redline run downloads none of the other songs', !reqs.some((f) => f.includes('/audio/songs/')), reqs.filter((f) => f.endsWith('.js')));
+  await S(() => { SPEEDER.G.invuln = 0; SPEEDER.die(); });
+  await page.waitForTimeout(1500);
+  // v0.25.0: one of Redline's sister songs, in a real run
+  await S(() => { SPEEDER.labSet('music', 'song', 'afterburner'); SPEEDER.setMode('lab'); SPEEDER.startGame(); SPEEDER.G.invuln = 1e9; });
+  await page.waitForFunction(() => SPEEDER.RL.player && SPEEDER.RL.player.playing, null, { timeout: 20000 }).catch(() => {});
+  s = await IN(`() => ({ kind: LM.kind, style: RL.player && RL.player.style, playing: RL.player && RL.player.playing, bpm: RL.player && RL.player.bpm, key: AU.key })`);
+  ok('Afterburner choice: the engine plays the Afterburner song, from its own tempo (112)', s.kind === 'afterburner' && s.style === 'afterburner' && s.playing && s.bpm >= 112 && s.bpm < 116, s);
+  ok('Afterburner: pickups retuned to its key (D minor: the F major chord)', Math.abs(s.key - Math.pow(2, 5 / 12)) < 1e-6, s.key);
+  ok('Afterburner: only its own song file was downloaded', reqs.filter((f) => f.includes('/audio/songs/')).every((f) => f.endsWith('/afterburner.js')) && reqs.some((f) => f.endsWith('/afterburner.js')), reqs.filter((f) => f.includes('/audio/songs/')));
+  await S(() => { SPEEDER.G.invuln = 0; SPEEDER.die(); });
+  await page.waitForFunction(() => SPEEDER.G.state === 'over', null, { timeout: 8000 }).catch(() => {});
+  ok('game over names the song', await S(() => /Music\s*Afterburner/.test(document.getElementById('over').innerText)));
+  await S(() => { SPEEDER.labSet('music', 'song', 'redline'); });
   // Warp Run and Classic (v0.23.2): the old track, no Redline (performance first)
   await page.waitForTimeout(300);
   await S(() => { SPEEDER.setMode('warp'); SPEEDER.startGame(); SPEEDER.G.invuln = 1e9; });

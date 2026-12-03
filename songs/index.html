@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Speeder · Songs</title>
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --cyan: #29f3ff; --pink: #ff2bd6; --purple: #a64cff; --yellow: #ffd23c; --lime: #b6ff3c; --red: #ff4a5c; --bg: #0b0418; --card: #170a2c; --line: #3a1d63; --text: #ece6ff; --dim: #a99cc9; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: radial-gradient(120% 60% at 50% 0%, #2a0d4f 0%, var(--bg) 60%) fixed; color: var(--text); font: 16px/1.45 system-ui, -apple-system, sans-serif; padding: max(16px, env(safe-area-inset-top)) 16px 130px; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 { font: 800 22px/1.1 Orbitron, sans-serif; letter-spacing: .06em; margin: 8px 0 8px; color: var(--cyan); text-shadow: 0 0 14px rgba(41,243,255,.5); }
+  p { margin: 6px 0; color: var(--dim); }
+  .tips { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 12px 0; font-size: 14px; color: var(--dim); }
+  .tips b { color: var(--text); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 14px 0; }
+  .card.playing { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 24px color-mix(in srgb, var(--c) 30%, transparent); }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .icon { flex: 0 0 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 20px Orbitron, sans-serif; color: var(--bg); background: var(--c); }
+  .name { font: 800 16px Orbitron, sans-serif; letter-spacing: .04em; }
+  .vibe { display: inline-block; font: 600 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .blurb { font-size: 14px; color: var(--dim); margin-top: 2px; }
+  .btns { display: flex; gap: 8px; margin-top: 12px; }
+  .play { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 800 15px Orbitron, sans-serif; letter-spacing: .08em; color: var(--bg); background: var(--c); }
+  .play.stop { background: transparent; color: var(--c); box-shadow: inset 0 0 0 2px var(--c); }
+  .thumb { flex: 0 0 56px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font-size: 22px; filter: grayscale(1); opacity: .7; }
+  .thumb.on.up { background: rgba(182,255,60,.16); border-color: var(--lime); filter: none; opacity: 1; }
+  .thumb.on.down { background: rgba(255,74,92,.16); border-color: var(--red); filter: none; opacity: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--text); border-radius: 999px; padding: 7px 11px; font-size: 13px; }
+  .chip.lit { border-color: var(--c); color: var(--c); }
+  .bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,.08); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--c); transition: width .3s; }
+  .now { font-size: 13px; color: var(--c); min-height: 18px; margin-top: 6px; font-weight: 600; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); background: rgba(11,4,24,.94); border-top: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .dock .in { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .dock .sum { flex: 1; font-size: 13px; color: var(--dim); line-height: 1.35; }
+  .dock .sum b { color: var(--text); }
+  .submit { border: 0; border-radius: 12px; padding: 13px 16px; font: 800 14px Orbitron, sans-serif; letter-spacing: .06em; background: var(--lime); color: var(--bg); }
+  .submit:disabled { background: #2b2140; color: #6f6290; }
+  .foot { font-size: 12px; color: #6f6290; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SPEEDER · SONGS</h1>
+  <p>Five new takes on <b style="color:var(--text)">Redline</b>, the Lab's soundtrack. Same idea (it starts low, builds world by world, speeds up with you, goes all in for the Warden), different sound.</p>
+  <div class="tips"><b>Play</b> runs a whole ride squeezed into about 3 minutes. Tap a stage to jump there. Give each one a thumbs up or down, then tap <b>Submit</b> (nothing is sent before that). <b>iPhone:</b> if you hear nothing, turn off silent mode.</div>
+  <div id="list"></div>
+  <div class="foot">All synthesised live in your browser by the same engine the game uses (audio/redline.js). Each song only downloads when you press its Play.</div>
+</div>
+<div class="dock"><div class="in"><div class="sum" id="sum"></div><button class="submit" id="submit" disabled>SUBMIT</button></div></div>
+
+<script type="module">
+// The song preview page (v0.25.0). Plays each Redline style live, the same way a Lab run does:
+// a stand-in for the game tells the engine which world, how fast, and when a gate is coming.
+// Votes stay on this phone (localStorage) until Submit. Events sent on Submit (GoatCounter site
+// "speeder", shown on stats/index.html under "Sound votes"):
+//   music/vote/<song>/up   music/vote/<song>/down   music/submit
+// A second Submit only sends votes that are new or changed since the last one.
+const SONGS = [
+  { id: 'redline', name: 'Redline', vibe: 'Today', icon: 'R', c: '#ff4a5c', blurb: 'The Lab\'s current soundtrack, for comparison: big detuned synths, a hook that lands in world 5.' },
+  { id: 'starfall', name: 'Starfall', vibe: 'Space', icon: '✦', c: '#29f3ff', blurb: 'Redline floating in space: wide shimmering pads, a soft half-time beat, sonar pings and long echoes.' },
+  { id: 'afterburner', name: 'Afterburner', vibe: 'Hard', icon: '▲', c: '#ff9d2e', blurb: 'Redline gone hard: a minor key, a distorted kick that pumps everything, a gritty bass and a screaming lead. Faster too.' },
+  { id: 'drift', name: 'Drift', vibe: 'Chill', icon: '~', c: '#b6ff3c', blurb: 'Redline, chilled: slower and swung, warm jazzy chords, a soft half-time beat and a round, lazy bass.' },
+  { id: 'neon-highway', name: 'Neon Highway', vibe: 'Synthwave', icon: '◢', c: '#ff2bd6', blurb: 'Redline as 80s synthwave: a big gated snare, the pumping octave bass, brassy synths and tom fills.' },
+  { id: 'afterglow', name: 'Afterglow', vibe: 'Deep house', icon: '◐', c: '#a64cff', blurb: 'Redline as melodic deep house: a steady four-on-the-floor, a warm bass between the kicks, organ stabs and jazzy chords.' },
+];
+// a ride, squeezed: [label, bars, state]. speed is the road's pull (32 = 160 km/h, 90 = 450, 130 = 655)
+const STAGES = [
+  ['World 1', 8, { loop: 1, world: 0, speed: [32, 52] }],
+  ['World 2', 6, { loop: 1, world: 1, speed: [56, 66] }],
+  ['World 3', 6, { loop: 1, world: 2, speed: [68, 76] }],
+  ['World 4', 6, { loop: 1, world: 3, speed: [78, 84] }],
+  ['World 5', 6, { loop: 1, world: 4, speed: [85, 89] }],
+  ['Warden', 8, { loop: 1, world: 4, boss: true, speed: [90, 90] }],
+  ['Loop 2', 8, { loop: 2, world: 0, speed: [92, 96] }],
+  ['Hyperlane', 4, { loop: 2, world: 1, lane: true, speed: [97, 97] }],
+  ['Top speed', 24, { loop: 5, world: 2, speed: [130, 130] }],
+];
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+};
+const VOTES = 'speeder.songs.votes', SENT = 'speeder.songs.sent';
+const votes = store.get(VOTES) || {};
+
+// ---------------- audio ----------------
+const A = { ctx: null, out: null, R: null, styles: {}, players: {}, cur: null };
+function ctxReady() {
+  if (!A.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    A.ctx = new AC({ latencyHint: 'playback' });
+    A.out = A.ctx.createGain(); A.out.gain.value = 1; A.out.connect(A.ctx.destination);
+  }
+  if (A.ctx.state !== 'running') A.ctx.resume();
+  return A.ctx;
+}
+// the engine, and a song's settings, only when first played
+async function playerFor(id) {
+  if (A.players[id]) return A.players[id];
+  if (!A.R) A.R = await import('../audio/redline.js');
+  const style = id === 'redline' ? null : (A.styles[id] || (A.styles[id] = (await import('../audio/songs/' + id + '.js')).default));
+  const P = new A.R.Redline(A.ctx, A.out, 0.4, false, style);
+  P.ride = { i: 0, n: 0 };
+  P.on((e) => onEvent(id, P, e));
+  await P.prepare(P.keyOf(1));
+  A.players[id] = P;
+  return P;
+}
+function stateFor(P) {
+  const [, bars, s] = STAGES[P.ride.i], f = Math.min(1, P.ride.n / Math.max(1, bars));
+  return { loop: s.loop, world: s.world, boss: !!s.boss, lane: !!s.lane, frac: f, speed: s.speed[0] + (s.speed[1] - s.speed[0]) * f, gateEta: Infinity };
+}
+function onEvent(id, P, e) {
+  if (e.type !== 'bar' || A.cur !== id) return;
+  const bars = STAGES[P.ride.i][1];
+  P.ride.n++;
+  const D = 240 / e.bpm;
+  if (P.ride.n === bars - 1 && P.ride.i < STAGES.length - 1) {
+    // the next bar is the last of this stage: a gate is coming (riser and snare roll)
+    P.set(stateFor(P));
+    P.st.gateEta = (e.time + D - A.ctx.currentTime) + 0.6 * D;
+  } else if (P.ride.n >= bars) {
+    if (P.ride.i < STAGES.length - 1) { P.ride.i++; P.ride.n = 0; }
+    else P.ride.n = Math.floor(bars / 2);          // the top keeps going (riffs keep changing)
+    P.set(stateFor(P));
+  } else P.set(stateFor(P));
+  ui(id, P, e);
+}
+async function play(id, stage) {
+  ctxReady();
+  if (A.cur && A.cur !== id) stop(A.cur);
+  A.cur = id;
+  const card = $('c-' + id);
+  card.querySelector('.now').textContent = 'Getting ready…';
+  card.querySelector('.play').textContent = '…';
+  let P;
+  try { P = await playerFor(id); } catch (e) { card.querySelector('.now').textContent = "Couldn't load this song. Check your connection."; card.querySelector('.play').textContent = 'PLAY'; A.cur = null; return; }
+  if (A.cur !== id) return;                            // another one was pressed meanwhile
+  const target = stage == null ? 0 : stage, goingBack = !P.playing || STAGES[target][2].loop < P.loopNow;
+  P.ride = { i: target, n: 0 };
+  P.set(stateFor(P));
+  if (goingBack) P.start(A.ctx.currentTime + 0.08);    // a fresh start (a song can't go back a loop)
+  setPlaying(id, true);
+  ui(id, P);
+}
+function stop(id) {
+  const P = A.players[id];
+  if (P && P.playing) P.fadeOut(0.4);
+  if (A.cur === id) A.cur = null;
+  setPlaying(id, false);
+}
+function stopAll() { for (const s of SONGS) stop(s.id); }
+
+// ---------------- page ----------------
+function render() {
+  const list = $('list');
+  for (const s of SONGS) {
+    const el = document.createElement('div');
+    el.className = 'card'; el.id = 'c-' + s.id; el.style.setProperty('--c', s.c);
+    el.innerHTML = `<div class="head"><div class="icon">${s.icon}</div><div><div class="name">${s.name}<span class="vibe">${s.vibe}</span></div><div class="blurb">${s.blurb}</div></div></div>
+      <div class="btns"><button class="play">PLAY</button><button class="thumb up" aria-label="Thumbs up">👍</button><button class="thumb down" aria-label="Thumbs down">👎</button></div>
+      <div class="chips">${STAGES.map((st, i) => `<button class="chip" data-i="${i}">${st[0]}</button>`).join('')}</div>
+      <div class="bar"><i></i></div><div class="now"></div>`;
+    el.querySelector('.play').addEventListener('click', () => (A.cur === s.id ? stop(s.id) : play(s.id)));
+    el.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => play(s.id, +b.dataset.i)));
+    for (const dir of ['up', 'down']) el.querySelector('.thumb.' + dir).addEventListener('click', () => { votes[s.id] = votes[s.id] === dir ? undefined : dir; if (!votes[s.id]) delete votes[s.id]; store.set(VOTES, votes); paintVotes(); });
+    list.append(el);
+  }
+  paintVotes();
+}
+function setPlaying(id, on) {
+  const card = $('c-' + id);
+  card.classList.toggle('playing', on);
+  const b = card.querySelector('.play');
+  b.textContent = on ? 'STOP' : 'PLAY'; b.classList.toggle('stop', on);
+  if (!on) { card.querySelector('.now').textContent = ''; card.querySelectorAll('.chip').forEach((c) => c.classList.remove('lit')); card.querySelector('.bar i').style.width = '0'; }
+}
+function ui(id, P, e) {
+  const card = $('c-' + id), i = P.ride.i;
+  card.querySelectorAll('.chip').forEach((c) => c.classList.toggle('lit', +c.dataset.i === i));
+  card.querySelector('.bar i').style.width = ((i + Math.min(1, P.ride.n / STAGES[i][1])) / STAGES.length * 100).toFixed(1) + '%';
+  const keys = ['D', 'D#', 'E', 'F', 'F#'];
+  card.querySelector('.now').textContent = STAGES[i][0] + ' · ' + Math.round(e ? e.bpm : P.bpm) + ' BPM · key of ' + keys[P.key] + (e && e.fill === 'riser' ? ' · gate coming' : '');
+}
+function paintVotes() {
+  for (const s of SONGS) {
+    const card = $('c-' + s.id);
+    card.querySelector('.thumb.up').classList.toggle('on', votes[s.id] === 'up');
+    card.querySelector('.thumb.down').classList.toggle('on', votes[s.id] === 'down');
+  }
+  renderDock();
+}
+
+// ---------------- Submit: the only time anything is sent ----------------
+const events = () => SONGS.filter((s) => votes[s.id]).map((s) => ['music/vote/' + s.id + '/' + votes[s.id], 'Song preview: ' + s.name + ' ' + (votes[s.id] === 'up' ? 'thumbs up' : 'thumbs down')]);
+function renderDock() {
+  const sent = store.get(SENT) || [], ev = events(), fresh = ev.filter((x) => !sent.includes(x[0]));
+  const up = SONGS.filter((s) => votes[s.id] === 'up').map((s) => s.name), down = SONGS.filter((s) => votes[s.id] === 'down').map((s) => s.name);
+  $('sum').innerHTML = ev.length ? '👍 <b>' + (up.join(', ') || 'none') + '</b><br>👎 <b>' + (down.join(', ') || 'none') + '</b>' + (sent.length && !fresh.length ? ' · <span style="color:var(--lime)">sent ✓</span>' : '') : 'No votes yet. Play a few, then thumbs up or down.';
+  const b = $('submit');
+  b.disabled = !fresh.length;
+  b.textContent = sent.length && fresh.length ? 'SUBMIT CHANGES' : sent.length && !fresh.length ? 'SENT ✓' : 'SUBMIT';
+}
+function analytics() {
+  return new Promise((ok, fail) => {
+    if (!location.protocol.startsWith('http') || /^(localhost|127\.)/.test(location.hostname)) return fail(new Error('local'));
+    if (window.goatcounter && window.goatcounter.count) return ok(window.goatcounter);
+    window.goatcounter = { no_onload: true };
+    const s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = 'https://speeder.goatcounter.com/count';
+    s.onload = () => (window.goatcounter && window.goatcounter.count ? ok(window.goatcounter) : fail(new Error('no counter')));
+    s.onerror = () => fail(new Error('blocked'));
+    document.head.appendChild(s);
+    setTimeout(() => fail(new Error('timeout')), 8000);
+  });
+}
+$('submit').addEventListener('click', async () => {
+  const b = $('submit'), sent = store.get(SENT) || [], fresh = events().filter((x) => !sent.includes(x[0]));
+  if (!fresh.length) return;
+  b.disabled = true; b.textContent = 'SENDING…';
+  try {
+    const gc = await analytics();
+    for (const [path, title] of fresh) gc.count({ path, title, event: true });
+    gc.count({ path: 'music/submit', title: 'Song preview: submitted', event: true });
+    store.set(SENT, [...new Set(sent.concat(events().map((x) => x[0])))]);
+    renderDock();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'TRY AGAIN';
+    $('sum').innerHTML = "Couldn't send. Check your connection" + (e.message === 'blocked' ? ', or an ad blocker may be stopping it' : '') + '.';
+  }
+});
+
+render();
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); });
+window.SONGPAGE = { SONGS, STAGES, A, play, stop, votes, events };
+</script>
+</body>
+</html>

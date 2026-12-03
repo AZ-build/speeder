@@ -15,6 +15,9 @@ The Lab's default soundtrack. Not a file: `audio/redline.js` synthesises it live
 (its drums, effects and pads are rendered once when a run starts). Made for Speeder. CC0, ours.
 A listening preview can be rendered with `node sound-picker/tools/redline/preview.mjs "$PWD" out.wav`.
 
+Its sister songs (v0.25.0), Starfall, Afterburner, Drift, Neon Highway and Afterglow, are settings for the
+same engine in `audio/songs/` (made for Speeder, CC0 like the rest). Preview: https://speeder-game.com/songs/.
+
 ## Sound effects: the Heavy set (v0.18.0)
 `shoot1-3`, `hit`, `pop`, `boom`, `wreck`, `hurt`, `power`, `shield` were made for Speeder with
 `sound-picker/tools/synth.py` ("E Heavy" on the sound picker, the set players voted for). CC0, ours.
