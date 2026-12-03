@@ -4,6 +4,49 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.26.0] — 2026-12-02
+
+### Eight songs made from scratch on a new song engine; a music section in the Lab
+
+- **Why:** Adrian, on v0.25.0's five Redline variations: "too much is carrying over from the redline
+  song each time. I actually don't like the bells at all.. let's have different sounds and
+  instruments." No genre tags on them, Claude's own names and genres, "create each song from scratch
+  in terms of beats and instrument layouts", "I want real variety", "the more good options the
+  better". The Lab should have a music section with all of them, and a way to preview them all
+  (a link to the songs page) with thumbs up and down.
+- **New engine, `audio/jukebox.js`** (nothing shared with Redline: no sonar pings, which were the
+  "bells", no heartbeat, no fixed layer order). A song file brings its own instruments, drum kit,
+  harmony, patterns and build; the engine only makes sounds from recipes and plays the patterns in
+  time with the run (same contract as Redline: levels by world, tempo from the road's speed, gate
+  risers, a two-bar handoff up a key after the Warden, hyperlane level, variety at the top).
+  - **Instruments** (plain JavaScript synthesis, rendered once into buffers per key): subtractive
+    synths (band-limited saw/pulse, a resonant filter with its own envelope, drive), plucked strings
+    (Karplus-Strong: slap bass, funk guitar, nylon, harp, distorted power chords), two-operator FM
+    (electric piano), a drawbar organ, a formant voice (choir "ah", "oo"), and drums from a pitched
+    body, filtered noise, a metallic cluster or an 8-bit noise channel; bit crush and a small reverb
+    baked into the tails. Each instrument is level-matched automatically, so a track's `vol` is the mix.
+  - **Never stutters the game:** rendering runs in 3 ms slices (`renderBudget()`; the songs page uses
+    8). Measured: the longest stall while preparing a key is ~11 ms in headless Chrome.
+- **The songs** (`audio/songs/`, each downloaded only when picked):
+  Slipstream (liquid drum & bass, 160-174 BPM), Mirrorball (nu-disco funk, 108-124), Paper Lanterns
+  (lo-fi hip hop, swung, 76-90), Furnace (acid techno, industrial, 124-140), Canopy (afro house with a
+  choir and log drum, 114-124), Insert Coin (8-bit chiptune, 140-164), Live Wire (big beat with
+  distorted guitars, 116-138), Low Tide (dub techno, 114-124). Each has its own world-1 intro, its own
+  order of layers, fills and top-level variations. Levels matched to Redline (world 5 ≈ -15.5 dB RMS),
+  each builds ~7-9 dB from world 1 to the Warden.
+- **Removed:** v0.25.0's Starfall, Afterburner, Drift, Neon Highway, Afterglow (Redline variations).
+  `audio/redline.js` keeps its (unused) style settings; Redline itself is unchanged.
+- **Lab music section:** the MUSIC card now shows every soundtrack as a button grid (Redline, the
+  eight, Sunset Drive) with the picked one lit, and a link "Listen to every song and vote 👍 👎" to
+  speeder-game.com/songs/ (which has a "Back to the Lab" link, for the installed app).
+- **Songs page:** all eight plus Redline, no genre tags, thumbs up/down sent on Submit
+  (`music/vote/<song>/up|down`). Stats page → Sound votes → Songs lists them (with genres, for Adrian).
+- Tests: `tests/songs.mjs` (every song: loads only its own file, plays, builds, top speed, no long
+  stalls) and `tests/redline.mjs` (the music grid, the link, a Lab run on Furnace). Classic and Warp
+  Run play exactly as before.
+
+---
+
 ## [0.25.0] — 2026-12-02
 
 ### Five new takes on Redline for the Lab, and a page to preview and vote on them

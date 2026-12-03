@@ -1,4 +1,4 @@
-// The song preview page (songs/, v0.25.0) and the Redline styles (audio/songs/*.js), in headless
+// The song preview page (songs/, v0.25.0) and the Lab's own songs (audio/songs/*.js on audio/jukebox.js, v0.26.0), in headless
 // Chrome with audio: each song loads only when played, makes sound, follows the ride (stages, tempo
 // range), jumping to a stage works, votes stay on the phone until Submit. No script errors.
 // node tests/songs.mjs "$PWD"
@@ -32,8 +32,9 @@ page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/i.test(m.text())) errors.push('console: ' + m.text()); });
 await page.goto(base + '/songs/');
 await page.waitForFunction(() => !!window.SONGPAGE);
-ok('page: six songs listed (Redline and five new)', await page.evaluate(() => document.querySelectorAll('.card').length === 6));
-ok('page: no engine or song file downloaded before Play', !fetched.some((f) => /redline\.js|\/songs\/.+\.js/.test(f)), fetched.filter((f) => f.endsWith('.js')));
+ok('page: nine songs listed (Redline and eight new)', await page.evaluate(() => document.querySelectorAll('.card').length === 9));
+ok('page: no genre tags on the cards', await page.evaluate(() => !document.querySelector('.vibe')));
+ok('page: no engine or song file downloaded before Play', !fetched.some((f) => /redline\.js|jukebox\.js|\/songs\/.+\.js/.test(f)), fetched.filter((f) => f.endsWith('.js')));
 const rms = (ms) => page.evaluate(async (ms) => {
   const A = window.SONGPAGE.A;
   if (!A.an) { A.an = A.ctx.createAnalyser(); A.an.fftSize = 2048; A.out.connect(A.an); }
@@ -41,15 +42,15 @@ const rms = (ms) => page.evaluate(async (ms) => {
   while (performance.now() - t0 < ms) { await new Promise((r) => setTimeout(r, 40)); A.an.getFloatTimeDomainData(buf); for (const x of buf) { sum += x * x; n++; } }
   return 10 * Math.log10(sum / n + 1e-12);
 }, ms);
-const RANGE = { redline: [96, 128], starfall: [90, 120], afterburner: [112, 142], drift: [82, 104], 'neon-highway': [92, 118], afterglow: [112, 124] };
+const RANGE = { redline: [96, 128], slipstream: [160, 174], mirrorball: [108, 124], 'paper-lanterns': [76, 90], furnace: [124, 140], canopy: [114, 124], 'insert-coin': [140, 164], 'live-wire': [116, 138], 'low-tide': [114, 124] };
 for (const id of Object.keys(RANGE)) {
   const before = fetched.length;
   await page.click('#c-' + id + ' .play');
   await page.waitForFunction((id) => { const P = window.SONGPAGE.A.players[id]; return P && P.playing; }, id, { timeout: 20000 }).catch(() => {});
   const r1 = await rms(2500);
-  const s1 = await page.evaluate((id) => { const P = window.SONGPAGE.A.players[id]; return { style: P.style, bpm: P.bpm, lvl: P.sec && P.sec.lvl }; }, id);
+  const s1 = await page.evaluate((id) => { const P = window.SONGPAGE.A.players[id]; return { style: P.style || 'redline', bpm: P.bpm, lvl: P.sec && P.sec.lvl }; }, id);
   const files = fetched.slice(before).filter((f) => f.endsWith('.js'));
-  ok(id + ': loads only its own file', id === 'redline' ? files.every((f) => !/\/songs\//.test(f)) : files.length === 1 && files[0].endsWith('/audio/songs/' + id + '.js'), files);
+  ok(id + ': loads only its own file (and its engine the first time)', id === 'redline' ? files.every((f) => !/\/songs\/|jukebox/.test(f)) : files.filter((f) => f.includes('/audio/songs/')).length === 1 && files.some((f) => f.endsWith('/audio/songs/' + id + '.js')) && !files.some((f) => f.includes('redline')), files);
   ok(id + ': plays world 1 quietly at its starting tempo', s1.style === id && s1.lvl === 1 && Math.abs(s1.bpm - RANGE[id][0]) < 3 && r1 > -50 && r1 < -16, Object.assign(s1, { rms: r1.toFixed(1) }));
   // jump to the Warden
   await page.click('#c-' + id + ' .chip[data-i="5"]');
@@ -64,17 +65,29 @@ for (const id of Object.keys(RANGE)) {
   const s3 = await page.evaluate((id) => { const P = window.SONGPAGE.A.players[id]; return { loop: P.loopNow, key: P.key, bpm: P.bpm }; }, id);
   ok(id + ': top speed hands off to loop 5 and the tempo stays in range', s3.loop === 5 && s3.bpm <= RANGE[id][1] + 1e-9, s3);
 }
+// rendering a song's sounds happens in small slices: the page (and the game) never freezes for long
+const stall = await page.evaluate(async () => {
+  const J = await import('/audio/jukebox.js'), S = (await import('/audio/songs/slipstream.js')).default;
+  const P = new J.Jukebox(window.SONGPAGE.A.ctx, window.SONGPAGE.A.out, 0.4, false, S);
+  let last = performance.now(), worst = 0;
+  const iv = setInterval(() => { const t = performance.now(); worst = Math.max(worst, t - last); last = t; }, 4);
+  const t0 = performance.now();
+  await P.prepare(2);
+  clearInterval(iv);
+  return { worst: Math.round(worst), total: Math.round(performance.now() - t0) };
+});
+ok('rendering a song never blocks the page for more than ~20 ms at a time', stall.worst < 25, stall);
 ok('only one song plays at a time', await page.evaluate(() => Object.values(window.SONGPAGE.A.players).filter((P) => P.playing).length === 1));
-await page.click('#c-afterglow .play');
+await page.click('#c-low-tide .play');
 await page.waitForTimeout(600);
 ok('stop: nothing playing', await page.evaluate(() => Object.values(window.SONGPAGE.A.players).every((P) => !P.playing)));
 // votes
-await page.click('#c-starfall .thumb.up');
-await page.click('#c-drift .thumb.down');
+await page.click('#c-slipstream .thumb.up');
+await page.click('#c-furnace .thumb.down');
 await page.click('#c-redline .thumb.up');
 await page.click('#c-redline .thumb.up');   // tap again: vote removed
 const v = await page.evaluate(() => ({ store: JSON.parse(localStorage.getItem('speeder.songs.votes')), ev: window.SONGPAGE.events().map((e) => e[0]), submit: !document.getElementById('submit').disabled }));
-ok('votes: kept on the phone, toggling off works, Submit ready', JSON.stringify(v.store) === JSON.stringify({ starfall: 'up', drift: 'down' }) && v.submit, v);
+ok('votes: kept on the phone, toggling off works, Submit ready', JSON.stringify(v.store) === JSON.stringify({ slipstream: 'up', furnace: 'down' }) && v.submit, v);
 ok('votes: nothing sent before Submit', !fetched.some((f) => /goatcounter|count/.test(f)));
 ok('no script errors', errors.length === 0, errors.slice(0, 4));
 console.log(results.join('\n'));

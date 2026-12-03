@@ -24,7 +24,7 @@
   .head { display: flex; align-items: center; gap: 12px; }
   .icon { flex: 0 0 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 20px Orbitron, sans-serif; color: var(--bg); background: var(--c); }
   .name { font: 800 16px Orbitron, sans-serif; letter-spacing: .04em; }
-  .vibe { display: inline-block; font: 600 11px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c); border: 1px solid var(--c); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .back { display: inline-block; color: var(--lime); text-decoration: none; font: 800 13px Orbitron, sans-serif; letter-spacing: .06em; margin: 2px 0 8px; }
   .blurb { font-size: 14px; color: var(--dim); margin-top: 2px; }
   .btns { display: flex; gap: 8px; margin-top: 12px; }
   .play { flex: 1; border: 0; border-radius: 12px; padding: 14px; font: 800 15px Orbitron, sans-serif; letter-spacing: .08em; color: var(--bg); background: var(--c); }
@@ -50,27 +50,31 @@
 <body>
 <div class="wrap">
   <h1>SPEEDER · SONGS</h1>
-  <p>Five new takes on <b style="color:var(--text)">Redline</b>, the Lab's soundtrack. Same idea (it starts low, builds world by world, speeds up with you, goes all in for the Warden), different sound.</p>
+  <a class="back" href="../?lab">‹ Back to the Lab</a>
+  <p>Eight songs made for Speeder, each in its own style, plus <b style="color:var(--text)">Redline</b> to compare. Every one starts low, builds world by world, speeds up with you and goes all in for the Warden. Pick your favourites for your Lab runs on the Lab&rsquo;s music card.</p>
   <div class="tips"><b>Play</b> runs a whole ride squeezed into about 3 minutes. Tap a stage to jump there. Give each one a thumbs up or down, then tap <b>Submit</b> (nothing is sent before that). <b>iPhone:</b> if you hear nothing, turn off silent mode.</div>
   <div id="list"></div>
-  <div class="foot">All synthesised live in your browser by the same engine the game uses (audio/redline.js). Each song only downloads when you press its Play.</div>
+  <div class="foot">Synthesised live in your browser by the same engines the game uses (audio/jukebox.js; Redline: audio/redline.js). Each song only downloads when you press its Play. Sunset Drive, the Lab's recorded soundtrack, isn't on this page: pick it on the Lab card.</div>
 </div>
 <div class="dock"><div class="in"><div class="sum" id="sum"></div><button class="submit" id="submit" disabled>SUBMIT</button></div></div>
 
 <script type="module">
-// The song preview page (v0.25.0). Plays each Redline style live, the same way a Lab run does:
+// The song preview page (v0.25.0, every song made from scratch in v0.26.0). Plays each song live, the same way a Lab run does:
 // a stand-in for the game tells the engine which world, how fast, and when a gate is coming.
 // Votes stay on this phone (localStorage) until Submit. Events sent on Submit (GoatCounter site
 // "speeder", shown on stats/index.html under "Sound votes"):
 //   music/vote/<song>/up   music/vote/<song>/down   music/submit
 // A second Submit only sends votes that are new or changed since the last one.
 const SONGS = [
-  { id: 'redline', name: 'Redline', vibe: 'Today', icon: 'R', c: '#ff4a5c', blurb: 'The Lab\'s current soundtrack, for comparison: big detuned synths, a hook that lands in world 5.' },
-  { id: 'starfall', name: 'Starfall', vibe: 'Space', icon: '✦', c: '#29f3ff', blurb: 'Redline floating in space: wide shimmering pads, a soft half-time beat, sonar pings and long echoes.' },
-  { id: 'afterburner', name: 'Afterburner', vibe: 'Hard', icon: '▲', c: '#ff9d2e', blurb: 'Redline gone hard: a minor key, a distorted kick that pumps everything, a gritty bass and a screaming lead. Faster too.' },
-  { id: 'drift', name: 'Drift', vibe: 'Chill', icon: '~', c: '#b6ff3c', blurb: 'Redline, chilled: slower and swung, warm jazzy chords, a soft half-time beat and a round, lazy bass.' },
-  { id: 'neon-highway', name: 'Neon Highway', vibe: 'Synthwave', icon: '◢', c: '#ff2bd6', blurb: 'Redline as 80s synthwave: a big gated snare, the pumping octave bass, brassy synths and tom fills.' },
-  { id: 'afterglow', name: 'Afterglow', vibe: 'Deep house', icon: '◐', c: '#a64cff', blurb: 'Redline as melodic deep house: a steady four-on-the-floor, a warm bass between the kicks, organ stabs and jazzy chords.' },
+  { id: 'redline', name: 'Redline', icon: 'R', c: '#ff4a5c', blurb: 'The Lab\'s soundtrack so far, for comparison: big detuned synths that build world by world.' },
+  { id: 'slipstream', name: 'Slipstream', icon: '≋', c: '#29f3ff', blurb: 'Rolling breakbeats at full tilt, a growling bass, soft electric piano and a floating voice.' },
+  { id: 'mirrorball', name: 'Mirrorball', icon: '◍', c: '#ffd23c', blurb: 'Late-night disco funk: slap bass, choppy wah guitar, clavinet, a string section and a brassy hook.' },
+  { id: 'paper-lanterns', name: 'Paper Lanterns', icon: '♨', c: '#ffb38a', blurb: 'Dusty, swung beats with vinyl crackle, a warm electric piano, an upright bass and a nylon guitar.' },
+  { id: 'furnace', name: 'Furnace', icon: '▲', c: '#ff7a2e', blurb: 'Hard, pounding and metallic: a squelching acid line, clanking percussion and a kick that shakes the floor.' },
+  { id: 'canopy', name: 'Canopy', icon: '❦', c: '#b6ff3c', blurb: 'Hand drums and a deep groove under a choir, a booming log-drum bass and a chanted melody.' },
+  { id: 'insert-coin', name: 'Insert Coin', icon: '▣', c: '#ff2bd6', blurb: 'A fast 8-bit arcade tune: buzzy square-wave melodies, a bouncing bass and crunchy console drums.' },
+  { id: 'live-wire', name: 'Live Wire', icon: 'ϟ', c: '#ff5470', blurb: 'Loud guitars: crunchy power chords, palm-muted chugs, a pounding live drum kit and a screaming lead.' },
+  { id: 'low-tide', name: 'Low Tide', icon: '◡', c: '#6f8cff', blurb: 'Deep and hypnotic: echoing chord stabs, a soft rolling kick, rim shots bouncing in the dark and tape hiss.' },
 ];
 // a ride, squeezed: [label, bars, state]. speed is the road's pull (32 = 160 km/h, 90 = 450, 130 = 655)
 const STAGES = [
@@ -93,7 +97,7 @@ const VOTES = 'speeder.songs.votes', SENT = 'speeder.songs.sent';
 const votes = store.get(VOTES) || {};
 
 // ---------------- audio ----------------
-const A = { ctx: null, out: null, R: null, styles: {}, players: {}, cur: null };
+const A = { ctx: null, out: null, R: null, J: null, styles: {}, players: {}, cur: null };
 function ctxReady() {
   if (!A.ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -106,9 +110,16 @@ function ctxReady() {
 // the engine, and a song's settings, only when first played
 async function playerFor(id) {
   if (A.players[id]) return A.players[id];
-  if (!A.R) A.R = await import('../audio/redline.js');
-  const style = id === 'redline' ? null : (A.styles[id] || (A.styles[id] = (await import('../audio/songs/' + id + '.js')).default));
-  const P = new A.R.Redline(A.ctx, A.out, 0.4, false, style);
+  let P;
+  if (id === 'redline') {
+    if (!A.R) A.R = await import('../audio/redline.js');
+    P = new A.R.Redline(A.ctx, A.out, 0.4, false);
+  } else {
+    // the Lab's own songs: the engine (audio/jukebox.js) and the song's file, only when first played
+    if (!A.J) { A.J = await import('../audio/jukebox.js'); A.J.renderBudget(8); }   // nothing else to do here: get ready sooner
+    const song = A.styles[id] || (A.styles[id] = (await import('../audio/songs/' + id + '.js')).default);
+    P = new A.J.Jukebox(A.ctx, A.out, 0.4, false, song);
+  }
   P.ride = { i: 0, n: 0 };
   P.on((e) => onEvent(id, P, e));
   await P.prepare(P.keyOf(1));
@@ -166,7 +177,7 @@ function render() {
   for (const s of SONGS) {
     const el = document.createElement('div');
     el.className = 'card'; el.id = 'c-' + s.id; el.style.setProperty('--c', s.c);
-    el.innerHTML = `<div class="head"><div class="icon">${s.icon}</div><div><div class="name">${s.name}<span class="vibe">${s.vibe}</span></div><div class="blurb">${s.blurb}</div></div></div>
+    el.innerHTML = `<div class="head"><div class="icon">${s.icon}</div><div><div class="name">${s.name}</div><div class="blurb">${s.blurb}</div></div></div>
       <div class="btns"><button class="play">PLAY</button><button class="thumb up" aria-label="Thumbs up">👍</button><button class="thumb down" aria-label="Thumbs down">👎</button></div>
       <div class="chips">${STAGES.map((st, i) => `<button class="chip" data-i="${i}">${st[0]}</button>`).join('')}</div>
       <div class="bar"><i></i></div><div class="now"></div>`;
@@ -188,8 +199,7 @@ function ui(id, P, e) {
   const card = $('c-' + id), i = P.ride.i;
   card.querySelectorAll('.chip').forEach((c) => c.classList.toggle('lit', +c.dataset.i === i));
   card.querySelector('.bar i').style.width = ((i + Math.min(1, P.ride.n / STAGES[i][1])) / STAGES.length * 100).toFixed(1) + '%';
-  const keys = ['D', 'D#', 'E', 'F', 'F#'];
-  card.querySelector('.now').textContent = STAGES[i][0] + ' · ' + Math.round(e ? e.bpm : P.bpm) + ' BPM · key of ' + keys[P.key] + (e && e.fill === 'riser' ? ' · gate coming' : '');
+  card.querySelector('.now').textContent = STAGES[i][0] + ' · ' + Math.round(e ? e.bpm : P.bpm) + ' BPM' + (e && e.fill === 'riser' ? ' · gate coming' : '') + (P.loopNow > 1 ? ' · loop ' + P.loopNow : '');
 }
 function paintVotes() {
   for (const s of SONGS) {

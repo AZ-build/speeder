@@ -54,7 +54,7 @@ Analytics: the **Lab verdicts** section of https://speeder-game.com/stats/ (vote
 | `lab/lane/<variant>/0-barrel-rolls` / `1-4-` / `5+-` | Barrel rolls in a run (Barrel rolls style only): do people find them? |
 | `lab/lane/<variant>/died-in-lane`, `no-lanes` | The run ended inside a lane / before the first one |
 | `lab/setup/loop<N>`, `loop<N>-loaded`, `...-lane` | A run used the test setup (later loop, fully loaded, started in a hyperlane) |
-| `lab/music/song-<n>`, `song-6plus`, `none`; `lab/music/studio` = a run on Studio songs; `lab/music/<song>/loop-<n>` = how far a run on Redline or one of its sister songs got | MUSIC: the furthest song a run reached (song n = loop n), or no music at all (sound off or still loading) |
+| `lab/music/song-<n>`, `song-6plus`, `none`; `lab/music/studio` = a run on Studio songs; `lab/music/<song>/loop-<n>` = how far a run on Redline or one of the Lab's own songs got | MUSIC: the furthest song a run reached (song n = loop n), or no music at all (sound off or still loading) |
 
 A **variant** is the experiment plus its options, for example `jump.flick.charges` or
 `jump.tap.free`. Votes are counted per variant, so two ways of doing the same idea can be
@@ -70,7 +70,7 @@ changes, so the counts are roughly people, not runs.
 | **JUMP** (`jump`) | v0.10.0, made bigger in v0.11.0 | In the Lab. Adrian's first note (2026-11-13): make it higher and longer. Done; needs another try. | A jump you can do anywhere. Options: gesture (flick up / second-finger tap) and fuel (2 earned charges / unlimited). |
 | **SKY RAMPS** (`ramps`) | v0.11.0 | In the Lab. No human has played it yet. | Big ramps that launch a long flight with five rings to steer through. No options yet. |
 | **HYPERLANE** (`lane`) | v0.12.0 | In the Lab. No human has played it yet. | A zero-gravity tunnel between every two worlds, steering up and down as well as sideways. Option: flying style (barrel rolls / smooth banks). |
-| **MUSIC** (`music`) | v0.18.0, Studio songs in v0.20.0, Redline in v0.22.0, Redline's five sister songs in v0.25.0 | In the Lab. Redline went into Warp Run in v0.23.0 and came back out in v0.23.2 (battery; performance first). Redline is the card's default. Adrian wants the songs he likes to become a music choice in Settings for everyone. | Music that builds world by world, changing on the beat. Option: soundtrack (Redline / Starfall / Afterburner / Drift / Neon Highway / Afterglow / Sunset Drive; My Studio songs only on a phone that opened the Studio). |
+| **MUSIC** (`music`) | v0.18.0, Studio songs in v0.20.0, Redline in v0.22.0, the Lab's own songs in v0.26.0 | In the Lab. Redline went into Warp Run in v0.23.0 and came back out in v0.23.2 (battery; performance first). Redline is the card's default. Adrian wants the songs he likes to become a music choice in Settings for everyone. | Music that builds world by world, changing on the beat. Option: soundtrack, a button grid (Redline / Slipstream / Mirrorball / Paper Lanterns / Furnace / Canopy / Insert Coin / Live Wire / Low Tide / Sunset Drive; My Studio songs only on a phone that opened the Studio), with a link to the songs page. |
 
 ### JUMP: how it works
 
@@ -216,36 +216,62 @@ power-ups, with the speeder rolling and flipping naturally as you move.
 
 ### MUSIC: how it works
 
-**v0.25.0: five sister songs for Redline.** Adrian, 2026-12-02: "only two options for music on the lab"; he
-asked for five songs similar to Redline but a little different (space, hard core, chill, synthwave, plus
-one more), a way to preview each and vote, and that they only load when selected. Next: once he likes a
-few, they go into **Settings** as a music choice for everyone.
+**v0.26.0: the Lab's own songs, made from scratch.** Adrian, 2026-12-02, on v0.25.0's five Redline
+variations: too much carried over from Redline, he doesn't like "the bells" (Redline's sonar pings), and
+wants songs made from scratch with different sounds and instruments, real variety, Claude's own names and
+genres (no category tags on them), as many good options as possible, a music section in the Lab with all
+of them, a link to preview them all, and thumbs up/down. Next: once he likes a few, they go into
+**Settings** as a music choice for everyone.
 
-- **How:** `audio/redline.js` takes a *style* (`new Redline(ctx, dest, level, offline, style)`). `REDLINE`
-  holds Redline's own settings; a song file in `audio/songs/<id>.js` exports only what it changes, and
-  `mergeStyle()` fills in the rest. Settings: `bpm` (tempo at 160 km/h and at top speed), `curve`,
-  `keys`, `pickup` (a minor key: +3 so the pickups use its major chord), `chords` / `progA` / `progB` /
-  `hand` (the chord held in the handoff), `riffs` / `leadBase`, the sounds (`kick`, `clap`, `snare` with
-  `gate` for an 80s gated snare, `hat`, `pad`, `stab`, `bass`, `arp`, `lead`), patterns (`kicks`,
-  `kicksTop` from level 5, `topKick` / `topKickEvery`, `claps`, `backbeat` clap or snare, `bassStyle`
-  redline / octave / long / house, `arpEvery`, `pings`, `phraseCrash`), `swing`, `echo`, `mix`,
-  `open` / `pump` / `lift` (the build), `pool` (what varies at the top), `gain` (level matched to Redline).
-- **The songs:** Starfall (space, 90-120 BPM), Afterburner (hard, D minor, 112-142), Drift (chill,
-  swung, 82-104), Neon Highway (80s synthwave, 92-118), Afterglow (deep house, 112-124). Details at
-  the top of each file.
-- **Loading:** `RL_SONGS` and `rlLoad(kind)` in index.html: the engine loads only for a Redline-family
-  soundtrack, a song file only when it's the one picked. sw.js caches a song once fetched (offline).
-  Keep `RL_SONGS`, the Soundtrack choices, `SONGS` in `songs/index.html` and `SONG_NAMES` / `LAB_EXP`
-  in `stats/index.html` in step when adding one.
-- **Preview page:** https://speeder-game.com/songs/ (`songs/index.html`, unlinked, `noindex`): each
-  song live through the engine, a ride in ~3 minutes with stage chips to jump, thumbs up/down sent on
-  Submit (`music/vote/<song>/up|down`, `music/submit`; stats page → Sound votes → Songs).
-- **Moving one to Settings later:** a Settings music choice would set the style for Warp Run (and
-  Classic) and play it through the same `rlManage()` path. Watch battery first: v0.23.2 pulled Redline
-  out of Warp Run for that. Measure on a real phone (10-minute run, music on vs off) before shipping.
-- **Render one:** `STYLE=afterglow node sound-picker/tools/redline/preview.mjs "$PWD" out.wav`.
-- **Test:** `node tests/songs.mjs "$PWD"` (the page, each song) and `tests/redline.mjs` (a Lab run on
-  Afterburner).
+- **The engine:** `audio/jukebox.js` (`Jukebox`, the same interface as Redline's player: `set()`,
+  `start()`, `fadeOut()`, `prepare(keyOff)`, `keyOf()`, `pickupSemis()`, `sec.lvl`, events). Nothing is
+  shared with Redline. It renders every note, chord and drum of a song into buffers once per key, in 3 ms
+  slices (`renderBudget()`), and plays the song's patterns bar by bar.
+- **A song file** (`audio/songs/<id>.js`, default export): `key` (semitones from C), `minor`, `keys`
+  (key offsets per loop), `bpm` [at 160 km/h, at top speed], `curve`, `swing`, `chords` (`id: [root,
+  quality]`; qualities in `QUAL`: maj, min, m7, maj7, 7, 9, m9, maj9, add9, sus2, sus4, 5, 6, m6, m11),
+  `progs` {A, B}, `hand` (the handoff chord), `inst` (recipes), `drums` (start from `KIT` presets:
+  `['kick', { tone: {...} }]`), `tracks`, `fills` {low, top}, `roll` (the drum for rolls), `pump`, `echo`
+  {beats, fb, cut}, `open` / `lift` (the build, per level), `phraseCrash`, `breaks`, `gain`.
+- **Recipes** (`type`): `synth` (osc list `[type, cents, gain, octave, pulse width]`: saw, square/pulse,
+  tri, sine, rawsaw/rawpulse for chip, noise; `filter` {type, f, q, key, env, d}; `amp` {a, d, s}; `vib`;
+  `pitch`), `ks` (plucked string: bright, damp, decay, strum), `fm` (ratio, index, isus, idecay, trem),
+  `organ` (bars, perc, rot), `vox` (vowel a/o/u/e/i, voices, spread, vib), `perc` (tone, noise with
+  bursts or an `lfsr` 8-bit channel, metal, click), `texture` (hiss, crackle, rumble). Shared: `len`,
+  `rel`, `drive`, `post` filter, `crush` [bits, hold], `verb` [mix, size, damp], `wide`, `hq` (full
+  sample rate), `gain`. Every instrument is level-matched (`norm`), so a track's `vol` sets the mix.
+- **Tracks:** `kind` drum / bass / chord / arp / lead; `from` / `to` levels (1-5 = loop 1's worlds, 6 =
+  the Warden and the top; `lane: true` also plays in a hyperlane, `lanePat` there); `pat` (a string, or
+  per level `{2: '...', 4: '...'}`), `top` (alternatives at level 6, picked per 8-bar phrase, more
+  unlocked each loop); `vol`, `pan`, `echo`, `pump` (a kick that ducks the music), `core` (out in a
+  breakdown), `rollMute`, `oct` (register). Pattern characters, one per 16th: drums `x` `X` `o` `g`
+  (velocities) and `.`; chords `x`/`o` hits, `-` holds; bass `r` root, `o` octave, `5`, `3` (the
+  chord's third), `7`, `4`, `6`, `2`, `9`, `l` octave down, `f` fifth down, `b` a tone down, `-` hold;
+  arp digits index the chord's notes. A pattern can be several bars long (32 characters = 2 bars).
+  Lead `riffs`: `[bar, step, semitones above the key at oct, length in steps]`; `twin` doubles at the top.
+- **The songs:** Slipstream (drum & bass), Mirrorball (disco funk), Paper Lanterns (lo-fi hip hop),
+  Furnace (acid techno), Canopy (afro house), Insert Coin (8-bit), Live Wire (guitar big beat), Low Tide
+  (dub techno). Details at the top of each file. Genres are for us; the game and the songs page show
+  only names and a one-line description.
+- **In the game:** `RL_SONGS` and `rlLoad(kind)` in index.html: the jukebox engine and a song's file
+  load only when that song is the soundtrack (Redline's engine only for Redline). sw.js keeps them once
+  fetched. Keep `RL_SONGS`, the Soundtrack choices, `SONGS` in `songs/index.html` and `SONG_NAMES` /
+  `LAB_EXP` in `stats/index.html` in step when adding one.
+- **The Lab's music section:** the MUSIC card shows every soundtrack as a button grid (`grid: true` on
+  the option) and links to the songs page (`link` on the experiment).
+- **Songs page:** https://speeder-game.com/songs/ (`songs/index.html`, `noindex`, "Back to the Lab"
+  link): each song live, a ride in ~3 minutes with stage chips, thumbs up/down sent on Submit
+  (`music/vote/<song>/up|down`, `music/submit`; stats page → Sound votes → Songs).
+- **Checking a song without ears:** `STYLE=<id> node sound-picker/tools/redline/preview.mjs "$PWD"
+  out.wav` (loudness per world, NaN check). Mix balance: render with one track at a time and compare
+  (each part's level against the full mix; a lead should sit ~6-9 dB under the whole).
+- **Before Settings:** battery and frame rate on a real phone (playback costs about what Redline does;
+  rendering runs in slices), what the default is, and whether sound stays off by default.
+- **Test:** `node tests/songs.mjs "$PWD"`, `tests/redline.mjs` (the grid, the link, a Lab run on Furnace).
+
+**v0.25.0 (replaced in v0.26.0):** five Redline variations (Starfall, Afterburner, Drift, Neon Highway,
+Afterglow) made as `style` settings of `audio/redline.js` (still supported there, unused). Adrian found
+them too close to Redline.
 
 **v0.23.2: back in the Lab only.** Redline was Warp Run's music in v0.23.0-0.23.1; Adrian found it
 drained his battery and put performance first, so Warp Run plays the old track again and Redline is
@@ -516,7 +542,7 @@ node tests/soak.mjs "$PWD"       # a bot plays three long Lab runs (lanes includ
 node tests/music.mjs "$PWD"      # MUSIC (Sunset Drive), in real time with audio: parts on bar lines, the handoff, tape stop
 node tests/studio.mjs "$PWD"     # MUSIC (Studio songs) and the Studio page, in real time with audio
 node tests/redline.mjs "$PWD"    # MUSIC (Redline): rules, tempo cap, variety, cost, and a real Lab run
-node tests/songs.mjs "$PWD"      # MUSIC (Redline's sister songs) and the songs/ preview page
+node tests/songs.mjs "$PWD"      # MUSIC (the Lab's own songs on audio/jukebox.js) and the songs/ preview page
 ```
 
 `same-as-before.sh` plays a fixed, seeded run of each main mode in the last committed

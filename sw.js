@@ -1,6 +1,6 @@
 // Speeder service worker: lets the game load offline once it has been opened.
 // When you change the game, bump CACHE so phones pick up the new files.
-const CACHE = 'speeder-v0.25.0';
+const CACHE = 'speeder-v0.26.0';
 const ASSETS = [
   './',
   './index.html',
@@ -88,9 +88,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // The Lab's extra songs (v0.25.0): not saved up front (each only downloads when someone picks it),
+  // The Lab's own songs and their engine (v0.25.0, v0.26.0): not saved up front (each only downloads when someone picks it),
   // but kept once fetched, so a picked song still plays offline.
-  if (url.origin === self.location.origin && url.pathname.includes('/audio/songs/')) {
+  if (url.origin === self.location.origin && (url.pathname.includes('/audio/songs/') || url.pathname.endsWith('/audio/jukebox.js'))) {
     event.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }

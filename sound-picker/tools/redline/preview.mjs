@@ -2,7 +2,7 @@
 // squeezed into a few minutes (each world a few bars, a Warden, a loop handoff, a hyperlane, then
 // top speed with its riff and fill variations). Writes a WAV and prints the loudness of each part.
 //   node sound-picker/tools/redline/preview.mjs "$PWD" out.wav
-// STYLE=starfall (any file in audio/songs/) renders that song instead of Redline.
+// STYLE=slipstream (any song file in audio/songs/) renders that song (with audio/jukebox.js) instead of Redline.
 import http from 'node:http';
 import { readFileSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -28,6 +28,8 @@ const plan = JSON.parse(process.env.PLAN || 'null'), style = process.env.STYLE |
 const res = await page.evaluate(async ([plan, style]) => {
   const R = await import('/audio/redline.js');
   const St = style ? (await import('/audio/songs/' + style + '.js')).default : null;
+  const J0 = St && St.tracks ? await import('/audio/jukebox.js') : null;
+  const Engine = J0 ? J0.Jukebox : R.Redline;
   const sr = 44100;
   // the journey: [bars, state, label]
   const J = plan || [
@@ -46,14 +48,14 @@ const res = await page.evaluate(async ([plan, style]) => {
   const total = J.reduce((a, j) => a + j[0], 0);
   // first pass on a throwaway context to learn the length (tempo varies)
   const OC = OfflineAudioContext;
-  const keys = [...new Set(J.map((j) => R.keyOfLoop(j[1].loop)))];
+  const keys = null;
   const make = async (len) => {
     const oc = new OC(2, Math.ceil(len * sr), sr);
-    const P = new R.Redline(oc, oc.destination, undefined, true, St);
-    for (const k of keys) await P.prepare(k);
+    const P = new Engine(oc, oc.destination, undefined, true, St);
+    for (const k of [...new Set(J.map((j) => P.keyOf ? P.keyOf(j[1].loop) : R.keyOfLoop(j[1].loop)))]) await P.prepare(k);
     return { oc, P };
   };
-  const tmp = new R.Redline(new OC(1, 128, sr), null, undefined, true, St);
+  const tmp = new Engine(new OC(1, 128, sr), null, undefined, true, St);
   const bpmFor = (v) => (tmp.bpmFor ? tmp.bpmFor(v) : R.bpmFor(v));
   const stateAt = (bars) => {
     let i = 0, acc = 0;
@@ -105,7 +107,8 @@ const res = await page.evaluate(async ([plan, style]) => {
   let bin = '';
   const u8 = new Uint8Array(pcm.buffer);
   for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-  return { cpu, parts, dur: buf.duration, pcm: btoa(bin), sr, fills: bars.filter((b) => b.fill).map((b) => b.fill + '@' + b.level), riffs: [...new Set(bars.map((b) => b.riff + '/' + b.prog))], events: ev2.filter((e) => e.type !== 'bar').map((e) => e.type + (e.level != null ? e.level : '') + '@' + e.time.toFixed(1)) };
+  let nan = 0; for (let i = 0; i < L.length; i += 7) if (!isFinite(L[i])) nan++;
+  return { nan, cpu, parts, dur: buf.duration, pcm: btoa(bin), sr, fills: bars.filter((b) => b.fill).map((b) => b.fill + '@' + b.level), riffs: [...new Set(bars.map((b) => b.riff + '/' + b.prog))], events: ev2.filter((e) => e.type !== 'bar').map((e) => e.type + (e.level != null ? e.level : '') + '@' + e.time.toFixed(1)) };
 }, [plan, style]);
 const raw = Buffer.from(res.pcm, 'base64');
 const hdr = Buffer.alloc(44);
@@ -113,7 +116,7 @@ hdr.write('RIFF', 0); hdr.writeUInt32LE(36 + raw.length, 4); hdr.write('WAVE', 8
 hdr.writeUInt32LE(16, 16); hdr.writeUInt16LE(1, 20); hdr.writeUInt16LE(2, 22); hdr.writeUInt32LE(res.sr, 24); hdr.writeUInt32LE(res.sr * 4, 28); hdr.writeUInt16LE(4, 32); hdr.writeUInt16LE(16, 34);
 hdr.write('data', 36); hdr.writeUInt32LE(raw.length, 40);
 writeFileSync(outFile, Buffer.concat([hdr, raw]));
-console.log('length', res.dur.toFixed(1), 's; render time per second of music', res.cpu.toFixed(3), 's');
+console.log('NaN samples', res.nan, '; length', res.dur.toFixed(1), 's; render time per second of music', res.cpu.toFixed(3), 's');
 for (const p of res.parts) console.log(String(p.from).padStart(6), 's', String(p.bpm).padStart(6), 'BPM', String(p.rms).padStart(6), 'dB RMS', String(p.peak).padStart(6), 'dB peak ', p.label);
 console.log('fills', res.fills.join(' '));
 console.log('riffs', res.riffs.join(' '));

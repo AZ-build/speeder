@@ -691,6 +691,8 @@
   .labx.on { border-color: rgba(182, 255, 46, 0.55); }
   .labx .setting:last-of-type { border-bottom: none; }
   .labx .hnote { margin: 6px 0 4px; }
+  .songgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 4px; }
+  .songgrid .btn.ghost.lab { min-height: 38px; font-size: 11px; padding: 0 6px; }
   .labname { font-family: 'Orbitron', system-ui, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.12em; color: #fff; }
   .labx.on .labname { color: var(--lime); }
   .labname small { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 500; letter-spacing: 0; margin-left: 8px; }
@@ -961,7 +963,7 @@
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 36 H38" stroke="#b6ff2e" stroke-width="2"/><path d="M8 34 Q22 2 36 34" stroke="#b6ff2e" stroke-width="2" fill="none" stroke-dasharray="3 3"/><path d="M22 22 l-6 8 h12 z" fill="#b6ff2e"/></svg><div class="htxt"><div class="hname">Experiment: Jump</div><div>Jump without a ramp. Choose how in the Lab: <b>flick</b> your steering thumb up, or <b>tap with a second finger</b> (Space on a computer). It&rsquo;s a little bigger than a ramp jump and clears the same things: mines, walls, lasers, trucks, craters and ram bikes. Pylons and crystals are too tall. The lime arrows in the top bar are your jump charges.</div><div class="hlim">Hold 2 · every 2 close calls earn one back (or switch to unlimited) · AIR +150 per thing you fly over</div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 38 L20 38 L20 28 Z" fill="#2c4a0c" stroke="#b6ff2e" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="14" r="8" fill="none" stroke="#ffd23c" stroke-width="3"/><circle cx="30" cy="14" r="5.5" fill="none" stroke="#b6ff2e" stroke-width="1"/><path d="M18 26 Q24 18 27 16" stroke="#fff" stroke-width="1.5" fill="none" stroke-dasharray="2 3"/></svg><div class="htxt"><div class="hname">Experiment: Sky ramps</div><div>A big lime ramp throws you into a long, floaty flight with <b>five rings</b> in the sky. Steer through them: the brightest one is next. The road underneath is kept clear, so you can also stay down and skip it.</div><div class="hlim">Rings +200, +400, +600, +800, +1,000 · all five: +1,000, 2 power cells and a jump charge</div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#04010c" stroke="#a64cff" stroke-width="1.5"/><circle cx="22" cy="22" r="12" fill="none" stroke="#29b4ff" stroke-width="1.5"/><circle cx="22" cy="22" r="5" fill="none" stroke="#a64cff" stroke-width="1"/><circle cx="22" cy="22" r="2" fill="#fff"/><path d="M22 3 V41 M3 22 H41 M8.6 8.6 L35.4 35.4 M35.4 8.6 L8.6 35.4" stroke="#a64cff" stroke-width="0.7" opacity="0.6"/><path d="M15 31 l7 -4 7 4 -7 -2 z" fill="#29f3ff"/></svg><div class="htxt"><div class="hname">Experiment: Hyperlane</div><div>Every world gate drops you into a <b>hyperspace tunnel</b> for about 11 seconds before the next world. No gravity: drag <b>up and down</b> as well as left and right (arrow keys or WASD on a computer). Shoot or dodge the <b>rocks</b>, slip past the red <b>lasers</b>, fly through the hole in each <b>wall</b>, thread the <b>rings</b>, and grab the green cells and the <b>power-up orb</b>. Two flying styles to try: <b>Barrel rolls</b> (it rolls to face where it&rsquo;s heading and a fast swipe spins it right round) or <b>Smooth banks</b> (always the right way up).</div><div class="hlim">Rocks +60 · rings +150, +300, ... · all six: +800 and 2 cells · the road waits for you while you&rsquo;re in the lane</div></div></div>
-<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#04010c" stroke="#ff9d2e" stroke-width="1.5"/><path d="M17 30 V13 L31 10 V27" fill="none" stroke="#ffd23c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="30" r="3.5" fill="#ff9d2e"/><circle cx="28" cy="27" r="3.5" fill="#ff9d2e"/></svg><div class="htxt"><div class="hname">Experiment: Music</div><div>Music that <b>builds as you ride</b>. Pick the soundtrack on the Lab card. <b>Redline</b> (the default) starts low and dark with a heartbeat, adds the beat, the bass, claps, an arpeggio and then the hook <b>world by world</b>, and goes all in for the Warden. Its tempo <b>speeds up with you</b> until top speed, then stays there and keeps changing its riffs instead. Five more take Redline in new directions: <b>Starfall</b> (space), <b>Afterburner</b> (hard), <b>Drift</b> (chill), <b>Neon Highway</b> (80s synthwave) and <b>Afterglow</b> (deep house). <b>Sunset Drive</b> is the chill one: a different song each loop. They all change <b>on the beat</b> as you reach each world.</div><div class="hlim">Needs sound and music on in Settings</div></div></div>
+<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#04010c" stroke="#ff9d2e" stroke-width="1.5"/><path d="M17 30 V13 L31 10 V27" fill="none" stroke="#ffd23c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="30" r="3.5" fill="#ff9d2e"/><circle cx="28" cy="27" r="3.5" fill="#ff9d2e"/></svg><div class="htxt"><div class="hname">Experiment: Music</div><div>Music that <b>builds as you ride</b>. Pick the soundtrack on the Lab card. <b>Redline</b> (the default) starts low and dark with a heartbeat, adds the beat, the bass, claps, an arpeggio and then the hook <b>world by world</b>, and goes all in for the Warden. Its tempo <b>speeds up with you</b> until top speed, then stays there and keeps changing its riffs instead. Eight more songs, each with its own sound and its own build: <b>Slipstream</b>, <b>Mirrorball</b>, <b>Paper Lanterns</b>, <b>Furnace</b>, <b>Canopy</b>, <b>Insert Coin</b>, <b>Live Wire</b> and <b>Low Tide</b>. Listen to them all (and vote) from the link on the Lab&rsquo;s music card. <b>Sunset Drive</b> is the chill one: a different song each loop. They all change <b>on the beat</b> as you reach each world.</div><div class="hlim">Needs sound and music on in Settings</div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 30 a14 14 0 1 1 28 0" fill="none" stroke="#29f3ff" stroke-width="2.5"/><path d="M22 30 L32 16" stroke="#ffd23c" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="30" r="3" fill="#fff"/></svg><div class="htxt"><div class="hname">Test setup</div><div>For trying things at speed without playing for 20 minutes first. <b>Start on</b> a later loop (faster, tougher, score multiplied) and switch on <b>Fully loaded</b> to begin with guns at level 8 and 2 shields. With the hyperlane on, <b>Start in a hyperlane</b> drops you straight into one.</div></div></div>
     <h3>Score</h3>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5 l5 11 12 1 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -1 z" fill="none" stroke="#ffd23c" stroke-width="2" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">Points</div><div>You score for distance (faster = more), plus points for everything you destroy and AIR bonuses. Each mode has its own world leaderboard. It opens on the top 50 players (each player&rsquo;s best run); tap Runs to see the top 50 runs, where one player can hold several spots, or Mine for your best runs on this phone. Share a run to challenge a friend.</div></div></div>
@@ -1065,7 +1067,7 @@ const JUMP_G = 16;           // gravity while airborne
 const JUMP_VY = (JUMP_G * JUMP_T * JUMP_T / 2 - RAMP_H) / JUMP_T;   // launch speed that lands after JUMP_T
 const UNIT_M = 1.4;         // one world unit, in "meters", for display only
 const FONT = 'Orbitron, system-ui, -apple-system, sans-serif';
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 
 // Game modes (v0.8). CLASSIC is the original endless run, exactly as it was in v0.7.7.
 // WARP RUN is the new one: five worlds with their own look and hazards, a warp gate
@@ -7302,16 +7304,21 @@ const LAB_EXPERIMENTS = [
     name: 'MUSIC',
     since: '0.18.0',
     on: true,
-    blurb: 'Music that builds as you ride: every world adds a layer, it changes on the beat when you reach a new world, and hands off to the next loop after the Warden. Needs sound and music on in Settings.',
+    blurb: 'Music that builds as you ride: every world adds a layer, it changes on the beat when you reach a new world, and hands off to the next loop after the Warden. Pick a song below. Needs sound and music on in Settings.',
+    link: { text: 'Listen to every song and vote 👍 👎', href: './songs/' },
     opts: [
-      { id: 'song', name: 'Soundtrack', def: 'redline', choices: [
+      { id: 'song', name: 'Soundtrack', def: 'redline', grid: true, choices: [
         { id: 'redline', name: 'Redline', hint: 'One big synth track. It starts low and dark, the beat builds world by world and speeds up with you, and once you hit top speed it stops speeding up and keeps changing its riffs instead.' },
-        // v0.25.0: five takes on Redline (audio/songs/<id>.js, downloaded only when picked). Same build, different sound.
-        { id: 'starfall', name: 'Starfall', hint: 'Redline in space: wide shimmering pads, a soft half-time beat, sonar pings and long echoes.' },
-        { id: 'afterburner', name: 'Afterburner', hint: 'Redline gone hard: a minor key, a distorted kick that pumps everything, a gritty bass, a screaming lead. Faster too.' },
-        { id: 'drift', name: 'Drift', hint: 'Redline, chilled: slower and swung, warm jazzy chords, a soft half-time beat and a lazy bass.' },
-        { id: 'neon-highway', name: 'Neon Highway', hint: 'Redline as 80s synthwave: a big gated snare, the pumping octave bass, brassy synths and tom fills.' },
-        { id: 'afterglow', name: 'Afterglow', hint: 'Redline as melodic deep house: a steady four-on-the-floor, a warm bass between the kicks, organ stabs.' },
+        // v0.26.0: the Lab's own songs (audio/songs/<id>.js, played by audio/jukebox.js), each made from
+        // scratch in its own style, each downloaded only when picked. Preview them all at /songs/.
+        { id: 'slipstream', name: 'Slipstream', hint: 'Rolling breakbeats at full tilt, a growling bass, soft electric piano and a floating voice.' },
+        { id: 'mirrorball', name: 'Mirrorball', hint: 'Late-night disco funk: slap bass, choppy wah guitar, clavinet, a string section and a brassy hook.' },
+        { id: 'paper-lanterns', name: 'Paper Lanterns', hint: 'Dusty, swung beats with vinyl crackle, a warm electric piano, an upright bass and a nylon guitar.' },
+        { id: 'furnace', name: 'Furnace', hint: 'Hard, pounding and metallic: a squelching acid line, clanking percussion and a kick that shakes the floor.' },
+        { id: 'canopy', name: 'Canopy', hint: 'Hand drums and a deep groove under a choir, a booming log-drum bass and a chanted melody.' },
+        { id: 'insert-coin', name: 'Insert Coin', hint: 'A fast 8-bit arcade tune: buzzy square-wave melodies, a bouncing bass and crunchy console drums.' },
+        { id: 'live-wire', name: 'Live Wire', hint: 'Loud guitars: crunchy power chords, palm-muted chugs, a pounding live drum kit and a screaming lead.' },
+        { id: 'low-tide', name: 'Low Tide', hint: 'Deep and hypnotic: echoing chord stabs, a soft rolling kick, rim shots bouncing in the dark and tape hiss.' },
         { id: 'sunset', name: 'Sunset Drive', hint: 'The chill one: a different song each loop, five of them.' },
         // only on a phone that has opened the Speeder Studio (hidden: address only)
         { id: 'studio', name: 'My Studio songs', hint: 'The songs made in the Speeder Studio on this phone.', only: () => stWanted() },
@@ -7571,7 +7578,7 @@ function renderLab() {
     sw.addEventListener('change', () => { c.on = sw.checked; saveLabCfg(); renderLab(); updateTitleBest(); });
     head.append(label, sw);
     card.append(head, el('p', 'hnote', X.blurb));
-    if (X.link) {                       // v0.20.0: an experiment can link to its own page (none does today)
+    if (X.link) {                       // v0.20.0: an experiment can link to its own page (MUSIC links to the songs page, v0.26.0)
       const a = el('a', 'btn ghost lab', X.link.text);
       a.href = X.link.href;
       a.style.display = 'flex'; a.style.alignItems = 'center'; a.style.justifyContent = 'center'; a.style.textDecoration = 'none'; a.style.margin = '4px 0 8px';
@@ -7581,6 +7588,21 @@ function renderLab() {
       for (const o of X.opts || []) {
         const offered = o.choices.filter((ch) => !ch.only || ch.only());
         const cur = offered.find((ch) => ch.id === c[o.id]) || offered[0];
+        if (o.grid) {
+          // a long list (the Soundtrack, v0.26.0): every choice as its own button, two to a row
+          const lb = el('div', 'setting'); lb.append(el('label', '', o.name));
+          const grid = el('div', 'songgrid');
+          for (const ch of offered) {
+            const b = el('button', 'btn ghost lab' + (ch === cur ? ' sel' : ''), ch.name);
+            b.type = 'button';
+            b.id = 'labOpt_' + X.id + '_' + o.id + '_' + ch.id;
+            b.setAttribute('aria-pressed', ch === cur ? 'true' : 'false');
+            b.addEventListener('click', () => { c[o.id] = ch.id; saveLabCfg(); renderLab(); });
+            grid.append(b);
+          }
+          card.append(lb, grid, el('p', 'hnote', cur.hint));
+          continue;
+        }
         const row = el('div', 'setting');
         const lb = el('label', '', o.name);
         const chip = el('button', 'btn chip', cur.name);
@@ -9424,11 +9446,11 @@ function stReset() {
 // road is pulling you to (96 BPM at the start, ~117 at loop 1's top, 128 at 655 km/h, never more),
 // a riser into each world gate, the boss and a hyperlane's exit, a key change after the Warden, and
 // at the top level a new riff and fill every 8 bars. Details at the top of audio/redline.js.
-const RL = { mod: null, loading: 0, player: null, ready: false, starting: false, styles: {}, styleLoading: {} };
-// v0.25.0: Redline's sister songs, played by the same engine with their own settings (audio/songs/<id>.js).
-// A song's file is only downloaded when it's the soundtrack (the engine itself only when one of these
-// or Redline is). Keep this list and the Soundtrack choices above in step (and SONGS in songs/index.html).
-const RL_SONGS = ['starfall', 'afterburner', 'drift', 'neon-highway', 'afterglow'];
+const RL = { mod: null, loading: 0, jb: null, jbLoading: 0, player: null, ready: false, starting: false, styles: {}, styleLoading: {} };
+// v0.26.0: the Lab's own songs, each made from scratch, played by audio/jukebox.js (not Redline's
+// engine). A song's file is only downloaded when it's the soundtrack, and the engine for it only when
+// one of them is. Keep this list and the Soundtrack choices above in step (and SONGS in songs/index.html).
+const RL_SONGS = ['slipstream', 'mirrorball', 'paper-lanterns', 'furnace', 'canopy', 'insert-coin', 'live-wire', 'low-tide'];
 const rlKind = (k) => k === 'redline' || RL_SONGS.includes(k);
 function lmSong() {           // which soundtrack this run plays: 'redline' (default), one of RL_SONGS, 'sunset' or 'studio'
   const s = labOpt('music', 'song');
@@ -9437,14 +9459,16 @@ function lmSong() {           // which soundtrack this run plays: 'redline' (def
   return s === 'sunset' ? 'sunset' : 'redline';
 }
 function rlOn() { return LM.on && rlKind(LM.kind); }
-function rlHave(kind) { return !!RL.mod && (kind === 'redline' || !!RL.styles[kind]); }
+function rlHave(kind) { return kind === 'redline' ? !!RL.mod : !!RL.jb && !!RL.styles[kind]; }
 function rlLoad(kind) {
   kind = kind || LM.kind;
-  if (!RL.mod && !RL.loading) {
-    RL.loading = 1;
-    import('./audio/redline.js').then((m) => { RL.mod = m; }).catch(() => { RL.loading = 0; });
+  if (kind === 'redline') {
+    if (!RL.mod && !RL.loading) { RL.loading = 1; import('./audio/redline.js').then((m) => { RL.mod = m; }).catch(() => { RL.loading = 0; }); }
+    return;
   }
-  if (RL_SONGS.includes(kind) && !RL.styles[kind] && !RL.styleLoading[kind]) {
+  if (!RL_SONGS.includes(kind)) return;
+  if (!RL.jb && !RL.jbLoading) { RL.jbLoading = 1; import('./audio/jukebox.js').then((m) => { RL.jb = m; }).catch(() => { RL.jbLoading = 0; }); }
+  if (!RL.styles[kind] && !RL.styleLoading[kind]) {
     RL.styleLoading[kind] = 1;
     import('./audio/songs/' + kind + '.js').then((m) => { RL.styles[kind] = m.default; }).catch(() => { RL.styleLoading[kind] = 0; });
   }
@@ -9470,7 +9494,7 @@ function rlManage(t) {
   if (!rlHave(LM.kind)) { rlLoad(); return; }
   const st = rlState();
   if (!RL.player) {
-    RL.player = new RL.mod.Redline(AU.ctx, LM.filter, undefined, false, LM.kind === 'redline' ? null : RL.styles[LM.kind]);
+    RL.player = LM.kind === 'redline' ? new RL.mod.Redline(AU.ctx, LM.filter) : new RL.jb.Jukebox(AU.ctx, LM.filter, undefined, false, RL.styles[LM.kind]);
     RL.player.set(st);
     RL.player.prepare(RL.player.keyOf(st.loop)).then(() => { RL.ready = true; });
     return;

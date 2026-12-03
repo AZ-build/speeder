@@ -105,14 +105,16 @@ const newPage = async (init) => {
   const S = (fn, arg) => page.evaluate(fn, arg);
   const IN = (code) => page.evaluate((c) => SPEEDER.inside(c), code);
   const wait = (ms) => page.waitForTimeout(ms);
-  const cyc = await S(() => {
+  const grid = await S(() => {
     SPEEDER.openPanel('lab');
-    const seen = [document.getElementById('labOpt_music_song').textContent];
-    for (let i = 0; i < 9; i++) { document.getElementById('labOpt_music_song').click(); seen.push(document.getElementById('labOpt_music_song').textContent); if (seen[seen.length - 1] === seen[0]) break; }
+    const names = [...document.querySelectorAll('#lab .songgrid button')].map((b) => b.textContent);
+    const sel = document.querySelector('#lab .songgrid button.sel');
+    const link = [...document.querySelectorAll('#lab a')].find((a) => /every song/i.test(a.textContent));
     SPEEDER.closePanel();
-    return seen;
+    return { names, sel: sel && sel.textContent, link: link && link.getAttribute('href') };
   });
-  ok('panel: the Soundtrack choice is Redline by default, then the five new songs and Sunset Drive', cyc.join(',') === 'Redline,Starfall,Afterburner,Drift,Neon Highway,Afterglow,Sunset Drive,Redline', cyc);
+  ok('panel: the music section lists Redline (picked by default), the eight songs and Sunset Drive', grid.names.join(',') === 'Redline,Slipstream,Mirrorball,Paper Lanterns,Furnace,Canopy,Insert Coin,Live Wire,Low Tide,Sunset Drive' && grid.sel === 'Redline', grid);
+  ok('panel: a link to the songs page to listen and vote', grid.link === './songs/', grid.link);
   const reqs = [];
   page.on('request', (q) => reqs.push(new URL(q.url()).pathname));
   ok('panel: no Studio choice or mention on a phone that never opened the Studio', await S(() => { SPEEDER.openPanel('lab'); const s = !/Studio/.test(document.getElementById('lab').innerText); SPEEDER.closePanel(); return s; }));
@@ -188,16 +190,20 @@ const newPage = async (init) => {
   ok('a Redline run downloads none of the other songs', !reqs.some((f) => f.includes('/audio/songs/')), reqs.filter((f) => f.endsWith('.js')));
   await S(() => { SPEEDER.G.invuln = 0; SPEEDER.die(); });
   await page.waitForTimeout(1500);
-  // v0.25.0: one of Redline's sister songs, in a real run
-  await S(() => { SPEEDER.labSet('music', 'song', 'afterburner'); SPEEDER.setMode('lab'); SPEEDER.startGame(); SPEEDER.G.invuln = 1e9; });
-  await page.waitForFunction(() => SPEEDER.RL.player && SPEEDER.RL.player.playing, null, { timeout: 20000 }).catch(() => {});
-  s = await IN(`() => ({ kind: LM.kind, style: RL.player && RL.player.style, playing: RL.player && RL.player.playing, bpm: RL.player && RL.player.bpm, key: AU.key })`);
-  ok('Afterburner choice: the engine plays the Afterburner song, from its own tempo (112)', s.kind === 'afterburner' && s.style === 'afterburner' && s.playing && s.bpm >= 112 && s.bpm < 116, s);
-  ok('Afterburner: pickups retuned to its key (D minor: the F major chord)', Math.abs(s.key - Math.pow(2, 5 / 12)) < 1e-6, s.key);
-  ok('Afterburner: only its own song file was downloaded', reqs.filter((f) => f.includes('/audio/songs/')).every((f) => f.endsWith('/afterburner.js')) && reqs.some((f) => f.endsWith('/afterburner.js')), reqs.filter((f) => f.includes('/audio/songs/')));
+  // v0.26.0: one of the Lab's own songs (its own engine), in a real run
+  await S(() => { SPEEDER.openPanel('lab'); document.getElementById('labOpt_music_song_furnace').click(); SPEEDER.closePanel(); SPEEDER.setMode('lab'); SPEEDER.startGame(); SPEEDER.G.invuln = 1e9; });
+  await page.waitForFunction(() => SPEEDER.RL.player && SPEEDER.RL.player.playing, null, { timeout: 25000 }).catch(() => {});
+  s = await IN(`() => ({ kind: LM.kind, style: RL.player && RL.player.style, playing: RL.player && RL.player.playing, bpm: RL.player && RL.player.bpm, key: AU.key, lvl: RL.player && RL.player.sec && RL.player.sec.lvl })`);
+  ok('Furnace (picked from the grid): the song engine plays it, from its own tempo (124)', s.kind === 'furnace' && s.style === 'furnace' && s.playing && s.bpm >= 124 && s.bpm < 128 && s.lvl === 1, s);
+  ok('Furnace: pickups retuned to its key (A minor: the C major chord)', Math.abs(s.key - 1) < 1e-6, s.key);
+  ok('Furnace: only its own song file and the song engine were downloaded', reqs.filter((f) => f.includes('/audio/songs/')).join() === '/audio/songs/furnace.js' && reqs.includes('/audio/jukebox.js'), reqs.filter((f) => f.endsWith('.js')));
+  await IN(`() => { window.__ev2 = []; RL.player.on((e) => window.__ev2.push(e)); }`);
+  await S(() => { SPEEDER.enterWorld(); SPEEDER.G.invuln = 1e9; });
+  await page.waitForFunction(() => (window.__ev2 || []).some((e) => e.type === 'level' && e.level === 2), null, { timeout: 9000 }).catch(() => {});
+  ok('Furnace: world 2 brings the beat in (level 2) on a bar line', await S(() => window.__ev2.some((e) => e.type === 'level' && e.level === 2)));
   await S(() => { SPEEDER.G.invuln = 0; SPEEDER.die(); });
   await page.waitForFunction(() => SPEEDER.G.state === 'over', null, { timeout: 8000 }).catch(() => {});
-  ok('game over names the song', await S(() => /Music\s*Afterburner/.test(document.getElementById('over').innerText)));
+  ok('game over names the song', await S(() => /Music\s*Furnace/.test(document.getElementById('over').innerText)));
   await S(() => { SPEEDER.labSet('music', 'song', 'redline'); });
   // Warp Run and Classic (v0.23.2): the old track, no Redline (performance first)
   await page.waitForTimeout(300);
