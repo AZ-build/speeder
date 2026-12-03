@@ -310,25 +310,19 @@ function pump() {
   }
   if (QUEUE.length) setTimeout(pump, 12); else pumping = false;
 }
-function runJobs(ctx, jobs, offline) {
-  const out = {};
+// render jobs in order; each(name, buffer) is called as each one finishes
+function runJobs(ctx, jobs, offline, each) {
   const finish = (j) => {
     const fade = Math.min(j.n, 256);
     for (const d of j.ch) for (let k = 0; k < fade; k++) d[j.n - 1 - k] *= k / fade;
     const b = ctx.createBuffer(j.ch.length, j.n, j.sr);
     j.ch.forEach((d, c) => b.copyToChannel ? b.copyToChannel(d, c) : b.getChannelData(c).set(d));
-    out[j.name] = b;
+    j.ch = null; j.fn = null;
+    each(j.name, b);
   };
-  if (offline) {
-    for (const j of jobs) { for (let c = 0; c < j.ch.length; c++) { const d = j.ch[c], f = j.fn[c]; for (let i = 0; i < j.n; i++) d[i] = f(i); } finish(j); }
-    return Promise.resolve(out);
-  }
-  return new Promise((ok) => {
-    let left = jobs.length;
-    if (!left) { ok(out); return; }
-    for (const j of jobs) { j.done = () => { finish(j); if (--left === 0) ok(out); }; QUEUE.push(j); }
-    if (!pumping) { pumping = true; setTimeout(pump, 0); }
-  });
+  if (offline) { for (const j of jobs) { for (let c = 0; c < j.ch.length; c++) { const d = j.ch[c], f = j.fn[c]; for (let i = 0; i < j.n; i++) d[i] = f(i); } finish(j); } return; }
+  for (const j of jobs) { j.done = () => finish(j); QUEUE.push(j); }
+  if (!pumping && QUEUE.length) { pumping = true; setTimeout(pump, 0); }
 }
 
 // drum kit starting points (a song changes what it needs: drums: { kick: ['kick', { tone: {...} }] })
@@ -380,7 +374,7 @@ export class Jukebox {
       if (T.echo) { const s = g(T.echo, this.dlyIn); T.node.connect(s); }
       return T;
     });
-    this.kit = null; this.banks = {}; this.ready = false;
+    this.kit = null; this.kitP = null; this.banks = {}; this.ready = false;
     this.st = { loop: 1, world: 0, boss: false, lane: false, frac: 0, speed: 32, gateEta: Infinity, at: 0 };
     this.playing = false; this.timer = null; this.listeners = [];
     this.bpm = S.bpm[0]; this.key = 0; this.sec = null; this.hand = 0; this.loopNow = 1; this.barN = 0;
@@ -420,48 +414,84 @@ export class Jukebox {
   }
   allPats(t) { const out = []; const P = t.pat; if (typeof P === 'string') out.push(P); else if (P) out.push(...Object.values(P)); if (t.top) out.push(...t.top); if (t.lanePat) out.push(t.lanePat); return out; }
   arpTones(root, q, t) { const v = voicing(root, q, t.oct ?? 72); return v.concat(v.map((m) => m + 12)); }
-  prepare(keyOff) {
-    const sr = this.ctx.sampleRate, S = this.S, jobs = [];
-    if (!this.kitP) {
-      const dj = [];
-      const drums = Object.assign({ impact: 'impact' }, S.drums);
-      let seed = 11;
-      for (const [id, v] of Object.entries(drums)) dj.push(job('d:' + id, kitOf(v), [60], sr, seed += 17));
-      this.kitP = runJobs(this.ctx, dj, this.offline).then((k) => {
-        // each drum to a peak of about -1 dB (textures like vinyl stay as quiet as they were made)
-        for (const [name, b] of Object.entries(k)) if (kitOf(drums[name.slice(2)]).type !== 'texture') scale([b], 0.89 / Math.max(1e-6, peakOf(b)));
-        if (k['d:crash']) k.rev = reverse(k['d:crash'], this.ctx);
-        this.kit = k;
-        this.noise = noiseBuf(this.ctx);
-      });
+  // the earliest level each instrument and drum is heard at (what to make first)
+  firstUse() {
+    const S = this.S, inst = {}, drum = {};
+    const lv = (t) => (t.lane ? Math.min(t.from ?? 1, 1.5) : t.from ?? 1);
+    for (const t of S.tracks) {
+      const l = lv(t);
+      if (t.kind === 'drum') drum[t.drum] = Math.min(drum[t.drum] ?? 9, l);
+      else { inst[t.inst] = Math.min(inst[t.inst] ?? 9, l); if (t.accInst) inst[t.accInst] = Math.min(inst[t.accInst] ?? 9, l); }
     }
-    jobs.push(this.kitP);
-    if (!this.banks[keyOff] && !this['bankP' + keyOff]) {
-      const { notes, chords } = this.notesFor(keyOff), list = [];
+    return { inst, drum };
+  }
+  // make a key's sounds. Resolves as soon as everything world 1 needs is ready (the music can start);
+  // the rest keeps coming in the background, in the order it's needed. A sound that isn't ready yet is
+  // simply not played. isReady(keyOff) is true once everything is made (the handoff waits for that).
+  prepare(keyOff) {
+    const sr = this.ctx.sampleRate, S = this.S, use = this.firstUse(), units = [];
+    this.full = this.full || {};
+    // units of work (a drum, or an instrument's notes), made in the order they're first heard
+    let firstLeft = 0, kitP = null, bankP = null;
+    const settle = { kit: null, bank: null };
+    if (!this.kitP) {
+      this.kit = {};
+      this.noise = noiseBuf(this.ctx);
+      const drums = Object.assign({ impact: 'impact' }, S.drums);
+      let seed = 11, left = Object.keys(drums).length;
+      kitP = this.kitP = new Promise((ok) => { settle.kit = ok; });
+      for (const [id, v] of Object.entries(drums)) {
+        const pri = use.drum[id] ?? 3, j = job('d:' + id, kitOf(v), [60], sr, seed += 17);
+        units.push({ pri, jobs: [j], each: (name, b) => {
+          // each drum to a peak of about -1 dB (textures like vinyl stay as quiet as they were made)
+          if (kitOf(v).type !== 'texture') scale([b], 0.89 / Math.max(1e-6, peakOf(b)));
+          this.kit[name] = b;
+          if (name === 'd:crash') this.kit.rev = reverse(b, this.ctx);
+          if (--left === 0) this.kitDone = true;
+        } });
+      }
+    }
+    if (!this.banks[keyOff]) {
+      const bank = this.banks[keyOff] = {};
+      const { notes, chords } = this.notesFor(keyOff), groups = {};
       let seed = 1000 + keyOff * 97;
-      for (const [inst, set] of notes) for (const m of set) list.push(job('n:' + inst + ':' + m, this.inst(inst), [m], sr, seed += 13));
-      for (const [inst, map] of chords) for (const [id, v] of map) list.push(job('c:' + inst + ':' + id, this.inst(inst), v, sr, seed += 13));
-      this['bankP' + keyOff] = runJobs(this.ctx, list, this.offline).then((b) => {
-        // every instrument to the same loudness (its loudest note at about -12 dB RMS, peaks at most
-        // +6 dB), worked out once from the first key so every key sounds the same; the tracks' vol
-        // then sets the mix
-        this.norm = this.norm || {};
-        const groups = {};
-        for (const [name, buf] of Object.entries(b)) { const inst = name.split(':')[1]; (groups[inst] = groups[inst] || []).push(buf); }
-        for (const [inst, bufs] of Object.entries(groups)) {
+      for (const [inst, set] of notes) for (const m of set) (groups[inst] = groups[inst] || []).push(job('n:' + inst + ':' + m, this.inst(inst), [m], sr, seed += 13));
+      for (const [inst, map] of chords) for (const [id, v] of map) (groups[inst] = groups[inst] || []).push(job('c:' + inst + ':' + id, this.inst(inst), v, sr, seed += 13));
+      let instLeft = Object.keys(groups).length;
+      bankP = this['bankP' + keyOff] = new Promise((ok) => { settle.bank = ok; });
+      if (!instLeft) this.full[keyOff] = true;
+      for (const [inst, g] of Object.entries(groups)) {
+        const made = {};
+        let n = g.length;
+        units.push({ pri: use.inst[inst] ?? 9, jobs: g, each: (name, b) => {
+          made[name] = b;
+          if (--n > 0) return;
+          // the instrument is done: level-match it (its loudest note at about -12 dB RMS, peaks at most
+          // +6 dB), worked out once from the first key so every key sounds the same; the tracks' vol
+          // then sets the mix
+          this.norm = this.norm || {};
+          const bufs = Object.values(made);
           if (this.norm[inst] == null) {
             const rms = Math.max(...bufs.map(rmsOf)), pk = Math.max(...bufs.map(peakOf));
             this.norm[inst] = Math.min(0.25 / Math.max(1e-6, rms), 2 / Math.max(1e-6, pk));
           }
           scale(bufs, this.norm[inst]);
-        }
-        this.banks[keyOff] = b;
-      });
+          Object.assign(bank, made);
+          if (--instLeft === 0) this.full[keyOff] = true;
+        } });
+      }
     }
-    jobs.push(this['bankP' + keyOff]);
-    return Promise.all(jobs).then(() => { this.ready = true; });
+    units.sort((a, b) => a.pri - b.pri);
+    // ready to start once everything world 1 needs is made (the rest keeps coming)
+    const first = units.filter((u) => u.pri <= 1);
+    firstLeft = first.length;
+    const firstDone = () => { if (settle.kit) settle.kit(); if (settle.bank) settle.bank(); };
+    for (const u of first) { const each = u.each; let n = u.jobs.length; u.each = (name, b) => { each(name, b); if (--n === 0 && --firstLeft === 0) firstDone(); }; }
+    if (!firstLeft) Promise.resolve().then(firstDone);
+    for (const u of units) runJobs(this.ctx, u.jobs, this.offline, u.each);
+    return Promise.all([this.kitP, this['bankP' + keyOff]]).then(() => { this.ready = true; });
   }
-  isReady(keyOff) { return !!(this.kit && this.banks[keyOff]); }
+  isReady(keyOff) { return !!(this.kitDone && this.full && this.full[keyOff]); }
   set(s) { Object.assign(this.st, s); this.st.at = this.ctx.currentTime; }
   start(when) {
     this.stop();

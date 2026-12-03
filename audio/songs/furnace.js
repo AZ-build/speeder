@@ -13,7 +13,7 @@ export default {
     acid: { osc: [['saw', 0, 1]], filter: { f: 380, q: 9, key: 0.3, env: 5, d: 0.12 }, amp: { a: 0.003, d: 0.25, s: 0.5 }, drive: 3, len: 0.6, rel: 0.03, gain: 0.6 },
     acidAcc: { osc: [['saw', 0, 1]], filter: { f: 420, q: 12, key: 0.3, env: 9, d: 0.18 }, amp: { a: 0.003, d: 0.3, s: 0.6 }, drive: 3.6, len: 0.6, rel: 0.03, gain: 0.6 },
     stab: { osc: [['saw', -8, 0.5], ['saw', 8, 0.5], ['square', 0, 0.4, -1]], filter: { f: 1800, q: 2, env: 3, d: 0.06 }, amp: { a: 0.002, d: 0.16, s: 0 }, len: 0.5, verb: [0.35, 1.2, 0.5], drive: 1.4, rel: 0.05 },
-    drone: { osc: [['saw', -5, 0.5], ['saw', 5, 0.5], ['sine', 0, 0.6, -1]], filter: { f: 300, q: 1.2, key: 0.1 }, amp: { a: 1.0, d: 9, s: 1 }, len: 3.6, wide: true, verb: [0.4, 1.5, 0.5], rel: 0.8, gain: 0.9 },
+    drone: { osc: [['saw', -5, 0.5], ['saw', 5, 0.5], ['sine', 0, 0.6, -1]], filter: { f: 300, q: 1.2, key: 0.1 }, amp: { a: 1.0, d: 9, s: 1 }, len: 2.2, wide: true, verb: [0.4, 1.5, 0.5], rel: 0.8, gain: 0.9 },
   },
   drums: {
     kick: ['kick', { tone: { f0: 180, f1: 46, pd: 0.03, d: 0.2 }, click: 0.45, drive: 3 }],

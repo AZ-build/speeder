@@ -4,6 +4,28 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.26.1] — 2026-12-02
+
+### Performance: Redline's freezes found and fixed; the Lab's songs start sooner
+
+- **Why:** Adrian asked whether the new songs would hurt the frame rate like Redline did. Measured in
+  Chrome with the CPU slowed 4x (roughly a mid-range phone), frame times over a run's first 20 s and
+  around world 3, against Warp Run with no synth music:
+  - **Redline froze the game** for ~1.3 s at the start of a run and ~1 s in world 3 (setting up all
+    ~64 of its sounds at once on the main thread; each pad's reverb takes ~100 ms there). Very likely
+    what Adrian felt in v0.23.0. Now `renderBank()` sets up one sound at a time with a break for the
+    game between: worst hitch ~120-165 ms. Same sounds.
+  - **The new songs never froze** (worst frame ~85-95 ms, the same as Warp Run with no music), but
+    took 15-26 s to start at that speed. Now they make what world 1 needs first and start as soon as
+    that's ready (drums and instruments in the order they're first heard; anything not ready yet just
+    isn't played; the handoff after the Warden waits for the whole next key): 6-11 s. Longer pads
+    shortened where bars are short (Slipstream, Canopy, Furnace).
+- Votes: confirmed with sample data that the stats page shows song-page votes (Sound votes → Songs)
+  and the Lab's game-over song votes (Lab verdicts → MUSIC).
+- Classic and Warp Run untouched (no game code changed, only the music engines).
+
+---
+
 ## [0.26.0] — 2026-12-02
 
 ### Eight songs made from scratch on a new song engine; a music section in the Lab

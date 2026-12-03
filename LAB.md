@@ -267,6 +267,13 @@ of them, a link to preview them all, and thumbs up/down. Next: once he likes a f
   (each part's level against the full mix; a lead should sit ~6-9 dB under the whole).
 - **Before Settings:** battery and frame rate on a real phone (playback costs about what Redline does;
   rendering runs in slices), what the default is, and whether sound stays off by default.
+- **Performance (v0.26.1), measured with Chrome's CPU slowed 4x:** the songs never stall a frame more
+  than Warp Run with no music does (~85-95 ms worst); they start 6-11 s into a run (they make world 1's
+  sounds first: `firstUse()`, units sorted by the level they're first heard). The same test found
+  **Redline froze the game ~1.3 s at a run's start and ~1 s in world 3** (all its sounds set up at once;
+  each pad's reverb ~100 ms on the main thread), likely what Adrian felt in v0.23.0; `renderBank()` now
+  does one at a time (worst ~120-165 ms). To remove even that: render all pads in one
+  OfflineAudioContext with one convolver.
 - **Test:** `node tests/songs.mjs "$PWD"`, `tests/redline.mjs` (the grid, the link, a Lab run on Furnace).
 
 **v0.25.0 (replaced in v0.26.0):** five Redline variations (Starfall, Afterburner, Drift, Neon Highway,

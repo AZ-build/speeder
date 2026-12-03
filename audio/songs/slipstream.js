@@ -9,8 +9,8 @@ export default {
   chords: { i: [0, 'm9'], VI: [8, 'maj7'], iv: [5, 'm9'], v: [7, 'm7'], VII: [10, 'add9'] },
   progs: { A: ['i', 'VI', 'iv', 'v'], B: ['VI', 'VII', 'i', 'i'] }, hand: 'v',
   inst: {
-    pad: { osc: [['saw', -8, 0.5], ['saw', 8, 0.5], ['tri', 0, 0.4, -1]], spread: 10, filter: { f: 1600, q: 0.6, key: 0.2 }, amp: { a: 0.6, d: 9, s: 1 }, len: 3.4, wide: true, verb: [0.45, 1.3, 0.4], rel: 0.8, gain: 0.8 },
-    keys: { type: 'fm', ratio: 1, index: 1.6, isus: 0.25, idecay: 0.4, amp: { a: 0.004, d: 1.4, s: 0.25 }, trem: [4.5, 0.15], len: 2, verb: [0.25, 0.8, 0.3], rel: 0.25, gain: 0.8 },
+    pad: { osc: [['saw', -8, 0.5], ['saw', 8, 0.5], ['tri', 0, 0.4, -1]], spread: 10, filter: { f: 1600, q: 0.6, key: 0.2 }, amp: { a: 0.6, d: 9, s: 1 }, len: 1.8, wide: true, verb: [0.45, 1.3, 0.4], rel: 0.8, gain: 0.8 },
+    keys: { type: 'fm', ratio: 1, index: 1.6, isus: 0.25, idecay: 0.4, amp: { a: 0.004, d: 1.4, s: 0.25 }, trem: [4.5, 0.15], len: 1.6, verb: [0.25, 0.8, 0.3], rel: 0.25, gain: 0.8 },
     reese: { osc: [['saw', -14, 0.6], ['saw', 14, 0.6], ['sine', 0, 0.5, -1]], filter: { f: 380, q: 1.6, key: 0.3, env: 1.2, d: 0.25 }, amp: { a: 0.01, d: 9, s: 1 }, drive: 2.2, len: 1.4, rel: 0.06, gain: 0.7 },
     sub: { osc: [['sine', 0, 1]], amp: { a: 0.005, d: 9, s: 1 }, len: 1.4, drive: 1.2, rel: 0.05 },
     voice: { type: 'vox', vowel: 'u', voices: 2, spread: 6, amp: { a: 0.05, d: 9, s: 1 }, vib: [5.2, 22], len: 1.8, verb: [0.3, 1.2, 0.4], rel: 0.15, gain: 0.9 },

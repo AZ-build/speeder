@@ -356,13 +356,20 @@ function leadPitches(keyOff, S, used) {
   return [...set];
 }
 // render each one-shot on its own small OfflineAudioContext: items [[name, seconds, stereo, draw]] -> { name: AudioBuffer }
+// v0.26.1: one at a time, with a break for the game between each (setting them all up at once froze
+// the game for about a second on a phone-speed CPU, at the start of a run and again in world 3)
 function renderBank(sampleRate, items) {
   const OC = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
-  return Promise.all(items.map(([name, len, stereo, draw]) => {
+  const out = {};
+  let i = 0;
+  const next = () => {
+    if (i >= items.length) return Promise.resolve();
+    const [name, len, stereo, draw] = items[i++];
     const oc = new OC(stereo ? 2 : 1, Math.ceil(len * sampleRate), sampleRate);
     draw(oc, oc.destination);
-    return oc.startRendering().then((b) => [name, b]);
-  })).then((list) => Object.fromEntries(list));
+    return oc.startRendering().then((b) => { out[name] = b; return new Promise((r) => setTimeout(r, 0)); }).then(next);
+  };
+  return next().then(() => out);
 }
 
 // ---------- the player ----------

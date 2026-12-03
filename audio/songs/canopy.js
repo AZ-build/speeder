@@ -9,7 +9,7 @@ export default {
   chords: { i: [0, 'm7'], VI: [8, 'maj7'], iv: [5, 'm9'], v: [7, 'm7'] },
   progs: { A: ['i', 'i', 'VI', 'iv'], B: ['iv', 'v', 'i', 'VI'] }, hand: 'v',
   inst: {
-    choir: { type: 'vox', vowel: 'a', voices: 3, spread: 12, amp: { a: 0.35, d: 9, s: 1 }, vib: [4.8, 16], len: 3.4, wide: true, verb: [0.45, 1.4, 0.4], rel: 0.6, gain: 0.9 },
+    choir: { type: 'vox', vowel: 'a', voices: 3, spread: 12, amp: { a: 0.35, d: 9, s: 1 }, vib: [4.8, 16], len: 2.2, wide: true, verb: [0.45, 1.4, 0.4], rel: 0.6, gain: 0.9 },
     chant: { type: 'vox', vowel: 'o', voices: 2, spread: 5, amp: { a: 0.04, d: 9, s: 1 }, vib: [5.5, 24], len: 1.8, verb: [0.3, 1.1, 0.4], rel: 0.12, gain: 1.1 },
     log: { osc: [['sine', 0, 1]], pitch: [7, 0.05], amp: { a: 0.002, d: 0.35, s: 0 }, drive: 2.4, post: { type: 'lp', f: 1800 }, len: 0.8, rel: 0.05, gain: 0.8 },
     sub: { osc: [['sine', 0, 1]], amp: { a: 0.01, d: 9, s: 1 }, len: 1.6, rel: 0.08 },

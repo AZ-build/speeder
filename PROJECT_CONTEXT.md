@@ -26,7 +26,7 @@ vote. **Read `LAB.md` before adding or changing an experiment.**
 
 | Field | Value |
 |-------|-------|
-| **Current Version** | v0.26.0 |
+| **Current Version** | v0.26.1 |
 | **Phase** | Prototype / Exploration (friends playing; Warp Run reworked in v0.9 after Adrian's first playtest, needs another; the Lab added in v0.10; its experiments, JUMP, SKY RAMPS, HYPERLANE and MUSIC (v0.18; Redline v0.22), and its test setup are untested on a phone) |
 | **Started** | 2026-10-30 |
 | **Last Updated** | 2026-12-02 |
@@ -416,6 +416,12 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 ## Session Notes
 
 See `CHANGELOG.md` for a full session-by-session history.
+
+**Performance check (v0.26.1, 2026-12-02):** Adrian asked if the new songs hurt the frame rate like
+Redline did. Measured with the CPU slowed 4x: the new songs don't (same worst frame as Warp Run without
+synth music); Redline froze the game ~1.3 s at a run's start and ~1 s in world 3, now cut to ~0.15 s.
+Songs now start 6-11 s into a run at that speed (was 15-26 s). Still to do: a real-phone check
+(battery over 10 minutes, Show frame rate, music on vs off) before anything goes into Settings.
 
 **The Lab's own songs (v0.26.0, 2026-12-02, same evening):**
 - Adrian on v0.25.0: too much carried over from Redline, doesn't like "the bells" (Redline's sonar
