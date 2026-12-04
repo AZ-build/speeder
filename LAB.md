@@ -249,7 +249,15 @@ of them, a link to preview them all, and thumbs up/down. Next: once he likes a f
   chord's third), `7`, `4`, `6`, `2`, `9`, `l` octave down, `f` fifth down, `b` a tone down, `-` hold;
   arp digits index the chord's notes. A pattern can be several bars long (32 characters = 2 bars).
   Lead `riffs`: `[bar, step, semitones above the key at oct, length in steps]`; `twin` doubles at the top.
-- **The songs:** Slipstream (drum & bass), Mirrorball (disco funk), Paper Lanterns (lo-fi hip hop),
+- **v0.27.0, chillsynth:** Adrian shared his Spotify playlist "Synthwave Night Drive" (Kurate Music)
+  and six favourites from it (HOME "Resonance", c152 "Paradise" and "Drive", MoonlightFM "Waves",
+  Foudroie "Photons 88", hushy "sun goes down"); none can be used in the game (commercial releases),
+  so Claude wrote three in that style: **Night Bloom** (warm wobbly pulsing saw chords, echoing pluck
+  arp, gated snare; F minor, 100-114 BPM), **Coastline** (wide supersaw pad, bright arp, 16th bass,
+  gated snare and toms; B minor, 92-110), **Fogline** (lo-fi synthwave: tape hiss, crushed soft kit,
+  wobbly keys, the borrowed minor iv; D major, 84-100). New engine option: `gate` (seconds) on any
+  sound cuts it and its reverb there, for the 80s gated snare.
+- **The songs:** Night Bloom, Coastline, Fogline (chillsynth), Slipstream (drum & bass), Mirrorball (disco funk), Paper Lanterns (lo-fi hip hop),
   Furnace (acid techno), Canopy (afro house), Insert Coin (8-bit), Live Wire (guitar big beat), Low Tide
   (dub techno). Details at the top of each file. Genres are for us; the game and the songs page show
   only names and a one-line description.

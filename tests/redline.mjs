@@ -113,7 +113,7 @@ const newPage = async (init) => {
     SPEEDER.closePanel();
     return { names, sel: sel && sel.textContent, link: link && link.getAttribute('href') };
   });
-  ok('panel: the music section lists Redline (picked by default), the eight songs and Sunset Drive', grid.names.join(',') === 'Redline,Slipstream,Mirrorball,Paper Lanterns,Furnace,Canopy,Insert Coin,Live Wire,Low Tide,Sunset Drive' && grid.sel === 'Redline', grid);
+  ok('panel: the music section lists Redline (picked by default), the eleven songs and Sunset Drive', grid.names.join(',') === 'Redline,Night Bloom,Coastline,Fogline,Slipstream,Mirrorball,Paper Lanterns,Furnace,Canopy,Insert Coin,Live Wire,Low Tide,Sunset Drive' && grid.sel === 'Redline', grid);
   ok('panel: a link to the songs page to listen and vote', grid.link === './songs/', grid.link);
   const reqs = [];
   page.on('request', (q) => reqs.push(new URL(q.url()).pathname));

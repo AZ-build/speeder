@@ -286,9 +286,16 @@ function job(name, p, midis, srFull, seed) {
   const sr = p.hq ? srFull : Math.max(22050, Math.round(srFull / 2));
   const len = p.len ?? 1, tail = p.verb ? Math.min(3, 0.4 + (p.verb[1] ?? 1) * 1.4) : 0.03;
   const n = Math.ceil((len + tail) * sr), srcN = Math.floor(len * sr), fadeN = Math.floor(0.02 * sr);
+  // gate (seconds): cut the sound, reverb and all, at that point: the big 80s gated snare
+  const gateN = p.gate ? Math.floor(p.gate * sr) : 0, gr = Math.floor(0.03 * sr);
   const make = (s) => {
     const r = rng(s), src = SRC[p.type || 'synth'](p, midis, sr, r), po = postFx(p, sr, s + 7);
-    return (i) => { let x = i < srcN ? src(i) : 0; if (i > srcN - fadeN && i < srcN) x *= (srcN - i) / fadeN; return po(x); };
+    return (i) => {
+      let x = i < srcN ? src(i) : 0;
+      if (i > srcN - fadeN && i < srcN) x *= (srcN - i) / fadeN;
+      x = po(x);
+      return gateN && i > gateN ? x * Math.max(0, 1 - (i - gateN) / gr) : x;
+    };
   };
   const fn = [make(seed)];
   if (p.wide) fn.push(make(seed + 101));

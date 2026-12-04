@@ -26,7 +26,7 @@ vote. **Read `LAB.md` before adding or changing an experiment.**
 
 | Field | Value |
 |-------|-------|
-| **Current Version** | v0.26.1 |
+| **Current Version** | v0.27.0 |
 | **Phase** | Prototype / Exploration (friends playing; Warp Run reworked in v0.9 after Adrian's first playtest, needs another; the Lab added in v0.10; its experiments, JUMP, SKY RAMPS, HYPERLANE and MUSIC (v0.18; Redline v0.22), and its test setup are untested on a phone) |
 | **Started** | 2026-10-30 |
 | **Last Updated** | 2026-12-02 |
@@ -416,6 +416,13 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 ## Session Notes
 
 See `CHANGELOG.md` for a full session-by-session history.
+
+**Chillsynth songs (v0.27.0, 2026-12-03):** Adrian shared his Spotify playlist "Synthwave Night
+Drive" and six favourites (HOME, c152, MoonlightFM, Foudroie, hushy): warm, dreamy, wobbly chillsynth.
+They're commercial releases, so none can go in the game; Claude pointed him to free alternatives
+licensed for games (escp, CC BY with credit; Pixabay; itch.io chillsynth packs) and wrote Night Bloom,
+Coastline and Fogline in that style (see LAB.md). **Ask Adrian** how close they are to his picks, and
+whether this is the direction for the Settings music choice.
 
 **Performance check (v0.26.1, 2026-12-02):** Adrian asked if the new songs hurt the frame rate like
 Redline did. Measured with the CPU slowed 4x: the new songs don't (same worst frame as Warp Run without

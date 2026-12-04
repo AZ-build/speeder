@@ -32,7 +32,7 @@ page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|fonts\.g/i.test(m.text())) errors.push('console: ' + m.text()); });
 await page.goto(base + '/songs/');
 await page.waitForFunction(() => !!window.SONGPAGE);
-ok('page: nine songs listed (Redline and eight new)', await page.evaluate(() => document.querySelectorAll('.card').length === 9));
+ok('page: twelve songs listed (Redline and eleven new)', await page.evaluate(() => document.querySelectorAll('.card').length === 12));
 ok('page: no genre tags on the cards', await page.evaluate(() => !document.querySelector('.vibe')));
 ok('page: no engine or song file downloaded before Play', !fetched.some((f) => /redline\.js|jukebox\.js|\/songs\/.+\.js/.test(f)), fetched.filter((f) => f.endsWith('.js')));
 const rms = (ms) => page.evaluate(async (ms) => {
@@ -42,7 +42,7 @@ const rms = (ms) => page.evaluate(async (ms) => {
   while (performance.now() - t0 < ms) { await new Promise((r) => setTimeout(r, 40)); A.an.getFloatTimeDomainData(buf); for (const x of buf) { sum += x * x; n++; } }
   return 10 * Math.log10(sum / n + 1e-12);
 }, ms);
-const RANGE = { redline: [96, 128], slipstream: [160, 174], mirrorball: [108, 124], 'paper-lanterns': [76, 90], furnace: [124, 140], canopy: [114, 124], 'insert-coin': [140, 164], 'live-wire': [116, 138], 'low-tide': [114, 124] };
+const RANGE = { redline: [96, 128], 'night-bloom': [100, 114], coastline: [92, 110], fogline: [84, 100], slipstream: [160, 174], mirrorball: [108, 124], 'paper-lanterns': [76, 90], furnace: [124, 140], canopy: [114, 124], 'insert-coin': [140, 164], 'live-wire': [116, 138], 'low-tide': [114, 124] };
 for (const id of Object.keys(RANGE)) {
   const before = fetched.length;
   await page.click('#c-' + id + ' .play');

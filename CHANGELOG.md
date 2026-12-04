@@ -4,6 +4,27 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.27.0] — 2026-12-03
+
+### Three chillsynth songs, after Adrian's favourite night-drive tracks
+
+- **Why:** Adrian shared his Spotify playlist "Synthwave Night Drive" and asked whether any of it is
+  free to use, or to use it as inspiration; then six favourites: HOME "Resonance", c152 "Paradise"
+  and "Drive", MoonlightFM "Waves", Foudroie "Photons 88", hushy "sun goes down". They're commercial
+  releases (a Spotify subscription doesn't license them for a game), so Claude wrote three songs in
+  that warm, dreamy, wobbly chillsynth style, and pointed him to free music licensed for games.
+- **Night Bloom** (F minor, 100-114 BPM): warm slightly wobbling saw chords pulsing in eighths, a
+  plucky arpeggio in a dotted echo, eighth-note analog bass, a big gated snare, a soft saw lead.
+- **Coastline** (B minor, 92-110): a wide five-saw pad with a slow tape wobble, a bright plucked
+  arpeggio, a pulsing 16th bass, a gated 80s snare and tom fills, a singing square-and-saw lead.
+- **Fogline** (D major with the borrowed minor iv, 84-100, straight): tape hiss and crackle, a soft
+  crushed drum kit, wobbly synth keys, a fogged pad, a slow round bass, a mellow lead in long echo.
+- Engine: `gate` on any sound (the 80s gated reverb). Levels matched (world 5 ≈ -16 dB RMS), each
+  builds ~8 dB from world 1 to the Warden; mixes checked part by part.
+- In the Lab's music grid (first after Redline), on the songs page, and on the stats page.
+
+---
+
 ## [0.26.1] — 2026-12-02
 
 ### Performance: Redline's freezes found and fixed; the Lab's songs start sooner

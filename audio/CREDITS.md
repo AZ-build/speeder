@@ -16,6 +16,6 @@ The Lab's default soundtrack. Not a file: `audio/redline.js` synthesises it live
 A listening preview can be rendered with `node sound-picker/tools/redline/preview.mjs "$PWD" out.wav`.
 
 ## Music: the Lab's own songs (v0.26.0)
-Slipstream, Mirrorball, Paper Lanterns, Furnace, Canopy, Insert Coin, Live Wire and Low Tide: made for
+Night Bloom, Coastline, Fogline (v0.27.0), Slipstream, Mirrorball, Paper Lanterns, Furnace, Canopy, Insert Coin, Live Wire and Low Tide: made for
 Speeder, CC0 like the rest. Not files: `audio/jukebox.js` synthesises them live from the recipes in
 `audio/songs/`. Preview: https://speeder-game.com/songs/.
