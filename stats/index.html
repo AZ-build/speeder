@@ -1219,6 +1219,7 @@ function renderBoards(rows, err) {
   wrap.append(t); el.append(wrap);
   el.append(note('Only runs that made a top 50 or were someone’s best are saved, and names aren’t unique, so this undercounts quiet players. Not affected by the date range.'));
   renderCheck(el, rows);
+  renderFill(el);
 }
 
 // v0.17.0: the top 50 of each board as players see it, with anything worth a look flagged.
@@ -1258,6 +1259,75 @@ function renderCheck(el, rows) {
     const hid = all.filter(modHidden).length;
     if (hid) el.append(note(hid + ' ' + label + ' entr' + (hid === 1 ? 'y is' : 'ies are') + ' hidden by moderation.txt.'));
   }
+}
+// v0.28.0: the Players boards (one entry per player, no size limit). New entries are written by the
+// game as people play; this fills them in once for everyone who played before v0.28, from the runs
+// already saved (each player's best run). Safe to tap again: it only adds players who are missing
+// and raises entries that are lower than that player's best run. Costs one read per saved run.
+const PLAYER_BOARDS = { warp: 'speeder_warp_players', classic: 'speeder_players' };   // KEEP IN STEP WITH index.html (PLAYERS, W_PLAYERS)
+function renderFill(el) {
+  el.append(sub('Players boards'));
+  el.append(note('Since v0.28 the Players view lists every player (their best run), with no limit. Players who played before that join it the next time they open the game. To put everyone on it now, tap this once after publishing the new rules (firestore-rules-players.txt).'));
+  const b = h('button', 'chip', 'Fill the Players boards from saved runs'); b.type = 'button';
+  const out = note('');
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { out.textContent = await fillPlayerBoards((t) => { out.textContent = t; }); }
+    catch (e) { out.textContent = (e && e.code === 'permission-denied') ? 'The database said no: the Players board rules aren’t published yet (firestore-rules-players.txt).' : 'Stopped: ' + (e && e.message || e); }
+    b.disabled = false;
+  });
+  el.append(b, out);
+}
+async function readAll(fs, db, col, each) {
+  let last = null, n = 0;
+  for (;;) {
+    const parts = [fs.orderBy('score', 'desc')];
+    if (last) parts.push(fs.startAfter(last));
+    parts.push(fs.limit(500));
+    const snap = await fs.getDocs(fs.query(fs.collection(db, col), ...parts));
+    snap.docs.forEach(each);
+    n += snap.docs.length;
+    if (snap.docs.length < 500) return n;
+    last = snap.docs[snap.docs.length - 1];
+  }
+}
+async function fillPlayerBoards(say) {
+  const { db, fs } = await firebase();
+  await loadModeration();
+  const lines = [];
+  for (const [mode, col, label] of BOARDS) {
+    const pcol = PLAYER_BOARDS[mode];
+    say(label + ': reading the Players board…');
+    const have = new Map();
+    await readAll(fs, db, pcol, (d) => have.set(d.id, Number(d.data().score) || 0));
+    say(label + ': reading saved runs…');
+    const best = new Map();   // player ID -> their best run (runs come best first)
+    const runs = await readAll(fs, db, col, (d) => {
+      const f = d.data(), id = d.id;
+      const pid = id.split('_')[0];
+      if (!/^p[a-z0-9]{19}$/.test(pid) || best.has(pid)) return;
+      if (modHidden({ id }) || (mode === 'warp' && !verAtLeast(f.v, '0.9.0'))) return;
+      best.set(pid, Object.assign({ id }, f));
+    });
+    const todo = [...best].filter(([pid, r]) => (have.has(pid) ? have.get(pid) : -1) < (Number(r.score) || 0));
+    let added = 0, raised = 0, failed = 0;
+    for (let i = 0; i < todo.length; i += 10) {
+      await Promise.all(todo.slice(i, i + 10).map(async ([pid, r]) => {
+        const data = {
+          name: String(r.name || 'PILOT').slice(0, 12) || 'PILOT',
+          score: Math.round(Number(r.score) || 0), dist: Math.round(Number(r.dist) || 0), kills: Math.round(Number(r.kills) || 0),
+          run: r.id.slice(0, 40), v: String(r.v || '0').slice(0, 12), ts: fs.serverTimestamp(),
+        };
+        if (mode === 'warp') data.loop = Math.min(99, Math.max(1, Math.round(Number(r.loop) || 1)));
+        if (SPEEDER_FIREBASE) data.t = Math.round(Number(r.t) || Math.max(1, Math.ceil(data.dist / 180)));
+        try { await fs.setDoc(fs.doc(db, pcol, pid), data); if (have.has(pid)) raised++; else added++; }
+        catch (e) { if (e && e.code === 'permission-denied' && !added && !raised) throw e; failed++; }
+      }));
+      say(label + ': ' + Math.min(i + 10, todo.length) + ' of ' + todo.length + ' players…');
+    }
+    lines.push(label + ': read ' + fmt(runs) + ' runs from ' + fmt(best.size) + ' players; added ' + fmt(added) + (raised ? ', raised ' + fmt(raised) : '') + (failed ? ', ' + fmt(failed) + ' turned down' : '') + '. ' + fmt(have.size + added) + ' on the board now.');
+  }
+  return 'Done. ' + lines.join(' ');
 }
 function verAtLeast(v, min) {
   const a = String(v || '0').split('.').map(Number), b = min.split('.').map(Number);

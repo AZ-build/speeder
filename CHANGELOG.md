@@ -4,6 +4,44 @@ All notable changes are documented here, session by session. Newest entries go a
 
 ---
 
+## [0.28.0] — 2026-12-04
+
+### Every player on the board: the Players view has no limit, and every run shows where you stand
+
+- **Why:** Adrian: "I want everyone to feel good about completing a run. The leaderboard shouldn't have
+  a limit and when people finish, they should see where they are at on the global leaderboard. Maybe
+  top runs still needs a limit idk." Claude's call: Players unlimited, Runs kept at its top 50 (a hall
+  of fame of single runs; saving every run would fill the database with grinders' runs and use up the
+  free daily allowance, and everyone already gets their place from the Players board).
+- **New database lists:** `speeder_players` (Classic) and `speeder_warp_players` (Warp Run), one entry
+  per player under their player ID: their best run. Written with any run that beats it (`writePlayer`),
+  and once for players who already had a best (`syncPlayer`). Rules: `firestore-rules-players.txt`
+  (also in `firestore-rules-FULL.txt` and the own-project file); Adrian pastes them once. Until then
+  everything works exactly as in v0.27 (the Players view reads runs; ranks count runs).
+- **Players view:** reads the top 50 from the new list (~56 reads, was up to 300), "Show 50 more" pages
+  down as far as anyone likes, and if you're further down it shows a gap, then the two players above
+  you, you, and the two below, scrolled to your row. Status: "1,840 Warp Run players in the world.
+  You're #312 · top 17%."
+- **Standing card on the game-over screen** (every real run): YOUR PLACE #312, OF 1,840 PLAYERS · TOP
+  17%, and a line about this run: "▲ Up 45 places!", "Welcome to the board!", "This run beat 1,203
+  players' bests", "Ahead of 600 players" or "Every run from here moves you up". No name yet: "THIS RUN
+  WOULD BE #540" (nothing is written). Places are counted (one read per 1,000 entries).
+- **Celebrations:** "#N IN WARP RUN" now means your place among players (a new best in the top 50).
+  New: "TOP 7% IN WARP RUN!" for a best in the top 10%, and "TOP 50 RUN!" for a run that makes the
+  Runs board without being your best. The share text and card say "top 9%" for a best in the top 25%.
+- **Ladder:** the three players just above your place ride along in the next run ("PASSED KIRA229"), so
+  players far from the top 50 always have someone close to catch.
+- **Stats page:** "Fill the Players boards from saved runs" (Check the boards section): a one-time
+  button that puts every player who played before v0.28 on the new boards from their best saved run.
+- A board reset now also needs a new list name (`W_PLAYERS`, e.g. `speeder_warp_players_2`): entries
+  can only go up. The rules already accept numbered names.
+- Game-over screen scrolls instead of squashing lines together when it's tall (small phones).
+- Tests: `tests/board.mjs` (59 checks: the old view before the rules, the new board, Show more, far
+  down, the standing card in real runs, no name, small phone); the fair-play stand-in now answers
+  "permission denied" for lists it doesn't have, like the real database before rules are published.
+
+---
+
 ## [0.27.0] — 2026-12-03
 
 ### Three chillsynth songs, after Adrian's favourite night-drive tracks

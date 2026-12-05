@@ -26,10 +26,10 @@ vote. **Read `LAB.md` before adding or changing an experiment.**
 
 | Field | Value |
 |-------|-------|
-| **Current Version** | v0.27.0 |
+| **Current Version** | v0.28.0 |
 | **Phase** | Prototype / Exploration (friends playing; Warp Run reworked in v0.9 after Adrian's first playtest, needs another; the Lab added in v0.10; its experiments, JUMP, SKY RAMPS, HYPERLANE and MUSIC (v0.18; Redline v0.22), and its test setup are untested on a phone) |
 | **Started** | 2026-10-30 |
-| **Last Updated** | 2026-12-02 |
+| **Last Updated** | 2026-12-04 |
 | **GitHub Repo** | `AZ-build/speeder`, live at https://speeder-game.com/ (custom domain since v0.12.9; the old https://az-build.github.io/speeder/ address redirects there) |
 
 ---
@@ -91,10 +91,16 @@ shot, or pick which gate to take), all with a single control.
 - **Zones (v0.3):** every 1.4 km the world blends into the next zone: Neon Desert, Neon City,
   Sky Islands, Crystal Wastes, Cosmic Highway (then repeats). Same system, different colors,
   sky objects and roadside props.
-- **World leaderboard (v0.5, views v0.21):** opens on **Players**, the top 50 players by their best
-  run (v0.21.0). **Runs** is the top 50 *runs* (25 until v0.9.4; one player can hold several spots), and
-  **Mine** the 10 best runs on this device. Mode and view are two slim pill switches on one line.
-  A run uploads if it makes the top 50 runs or is your best. If you're offline, scores wait and upload later.
+- **World leaderboard (v0.5, views v0.21, Players unlimited v0.28):** opens on **Players**: every named
+  player, each with their best run, **no limit** (v0.28.0, from its own database lists `speeder_players` /
+  `speeder_warp_players`, one entry per player). Top 50 first, "Show 50 more" pages down, and if you're
+  further down it shows your spot with the two players either side. **Runs** is still the top 50 *runs*
+  (one player can hold several spots), and **Mine** the 10 best runs on this device. Mode and view are two
+  slim pill switches on one line. A run uploads if it makes the top 50 runs or is your best (and then your
+  Players entry goes up too). If you're offline, scores wait and upload later.
+- **Standing card (v0.28.0):** every real run's game-over screen shows YOUR PLACE #N OF M PLAYERS · TOP x%,
+  plus "▲ Up N places", "Welcome to the board!", "This run beat N players' bests" or similar; with no
+  name yet, "THIS RUN WOULD BE #N". Places are counted (Firestore count: one read per 1,000 entries).
 - **Celebrations and sharing (v0.5):** game over shows NEW WORLD RECORD / #N IN THE WORLD /
   NEW PERSONAL BEST with confetti. "Share & challenge" sends a score picture plus a link with
   `?c=<score>&n=<name>`; opening it sets a challenge shown on the title screen.
@@ -213,7 +219,7 @@ Full guide, experiment list, results guide and the recipe for adding one: **`LAB
 | 3D look | Homemade perspective math ("pseudo-3D") | Out Run-style. Everything is projected from world x/y/distance onto the screen. |
 | Sound | Web Audio playing CC0 audio files in `audio/` | Effects: the Heavy set made for Speeder (v0.18.0) plus a few from Kenney's packs, tuned to sit with the music in v0.22.0 (soft bus, ducking, limiter). Music: "Synthwave House Loop" by Fupi (tempo and brightness follow the run) everywhere but the Lab's MUSIC experiment, which plays Redline (`audio/redline.js`, synthesised live, made for Speeder) or Sunset Drive I-V (`audio/lab-music/`). With sound off no audio runs at all (v0.23.2). Sound off by default (v0.23.1) while Adrian refines the music. Credits in `audio/CREDITS.md`. |
 | Offline / install | `manifest.webmanifest` + `sw.js` (service worker) | Bump `CACHE` in sw.js after each change so phones get updates. |
-| Backend / DB | Firebase Firestore, **ORBit's project `orbit-23921`**, lists `speeder_scores` (Classic) and `speeder_warp_scores` (Warp Run) | Loaded only when needed (Firestore "lite" library). Settings and local scores live in the browser's localStorage. Rules: `firestore-rules-speeder.txt` (Classic) and `firestore-rules-warp.txt` (Warp Run). v0.17.0 prepared a move to Speeder's own project plus App Check (`SPEEDER_FIREBASE`, `APP_CHECK_KEY`, `firestore-rules-own-project.txt`, `FIREBASE-SETUP.md`): not done yet, waiting on Adrian. |
+| Backend / DB | Firebase Firestore, **ORBit's project `orbit-23921`**, lists `speeder_scores` (Classic) and `speeder_warp_scores` (Warp Run), plus the Players boards `speeder_players` / `speeder_warp_players` (v0.28.0) | Loaded only when needed (Firestore "lite" library). Settings and local scores live in the browser's localStorage. Rules: `firestore-rules-speeder.txt` (Classic) and `firestore-rules-warp.txt` (Warp Run). v0.17.0 prepared a move to Speeder's own project plus App Check (`SPEEDER_FIREBASE`, `APP_CHECK_KEY`, `firestore-rules-own-project.txt`, `FIREBASE-SETUP.md`): not done yet, waiting on Adrian. |
 | Hosting | GitHub Pages, custom domain `speeder-game.com` | A PWA needs https to install; GitHub Pages provides it for free. Domain bought by Adrian through Squarespace (2026-11-16); its DNS records point at GitHub Pages. The `CNAME` file in the repo holds the domain: never delete it. |
 
 ### Files
@@ -237,8 +243,9 @@ Speeder/
 ├── firestore-rules-own-project.txt ← the whole rules page for that new project
 ├── firestore-rules-speeder.txt ← the database rules block for the Classic leaderboard
 ├── firestore-rules-warp.txt ← the database rules block for the Warp Run leaderboard
+├── firestore-rules-players.txt ← the rules block for the Players boards (v0.28.0): one entry per player, both modes
 ├── firestore-rules-feedback.txt ← the rules block for player feedback (v0.19.0; ADMIN_UID = Adrian's ID, from the stats page)
-├── firestore-rules-FULL.txt ← the whole Firebase rules page as published (ORBit + Classic + Warp Run); keep it in step whenever a block changes
+├── firestore-rules-FULL.txt ← the whole Firebase rules page as published (ORBit + Classic + Warp Run + Players + feedback); keep it in step whenever a block changes
 ├── LAB.md                 ← the Lab: rules, experiments, how to read results, how to add an experiment
 ├── tests/                 ← automated checks (see "Before you publish" in LAB.md); not part of the game
 ├── PROJECT_CONTEXT.md / CHANGELOG.md / BACKLOG.md / TODO.md
@@ -261,7 +268,7 @@ steering sensitivity in `steerSensitivity()` · `GUN_MAX` / `GUN_PERKS` gun leve
 `kmBucket()` / `WARP_KM` / `CLASSIC_KM` / `LAB_KM` the distance buckets in analytics (match the stats page) · `LOOP_CAP` highest loop number in analytics · `trackRunNumber()` the exact run counter (`runs/<mode>/<n>`) · `GC_CODE` analytics on/off (GoatCounter site code, now `speeder`; dashboard https://speeder.goatcounter.com, and our own at https://speeder-game.com/stats/) · `trackOnce()` / `trackPlayerRun()` / `trackNamed()` the once-per-device player counts · `TOP_AGE_*` how long a downloaded leaderboard is reused ·
 `ASK_KEY` / `ASK_MAX_LATER` / `maybeAskInstall()` the Home Screen card on game over (when it shows, how many "Not now"s end it) · `visitSource()` / `REF_SITES` where a visit came from (`speeder.src`, `from/<source>`; the stats page's `SRC_SITES` must match) ·
 `WIND_SIGN_Y` where the WIND sign sits (`drawWindSign()`) · `FEEDBACK` / `FB_MAX` / `FB_GAP` / `FB_DAY` feedback collection, note length, time between notes and notes a day per device ·
-`choosePowers()` how often each gate appears · `BARRIERS` / `BARRIER_GAP` which patterns can't follow each other and the space after them · `BOARD_N` leaderboard size · `PLAYERS_PAGE` / `PLAYERS_MAX_READ` / `TOP_AGE_PLAYERS` how the Players view reads runs (page size, most runs read, how long it's reused).
+`choosePowers()` how often each gate appears · `BARRIERS` / `BARRIER_GAP` which patterns can't follow each other and the space after them · `BOARD_N` leaderboard size (Runs view, the Players view's first page and each "Show more") · `PLAYERS_PAGE` / `PLAYERS_MAX_READ` how the old Players view reads runs (still used until the Players rules are published) · `TOP_AGE_PLAYERS` how long a Players download is reused · Players boards (v0.28.0): `PLAYERS` / `W_PLAYERS` the lists, `PL_NEAR` players shown either side of you, `PL_LADDER` players above you on the ladder, `PL_TOTAL_AGE` how long the player count is reused, `PL_RETRY` how long to wait before asking again when the rules aren't published.
 
 **Warp Run knobs:** `SETTINGS_DEFAULT.mode` which mode new players start on · `W_WORLD_T` seconds a world lasts · `W_SECTOR` the shortest a world can be · `REZ_T` / `REZ_AT` how long a new world takes to load in and when each part of the sky switches on · `GATE_H` / `GATE_DEP` / `GATE_PW` the world gate's size · `RAIL_HOT_T` / `RAIL_COOL_T` / `RAIL_X` rail riding: seconds before overload, seconds locked, how close to the edge counts · `BOSS_PACE` the boss's rest between attacks per stage · `BOSS_SNIPE` how often it fires single shots under its other attacks · `W_BOARD_MIN_V` oldest version whose scores the Warp board shows · `sp` / `v` / `ml` in `spawnPattern` (how patterns stretch with speed) · `W_SPEED_STEP` / `W_SPEED_MAX` top speed per loop and its cap · `W_LVL_STEP` pattern difficulty per loop · `OD_NEED` / `OD_TIME` cells for OVERDRIVE and how long it lasts · `BOSS_TOUGH` / `BOSS_PTS` / `BOSS_SEQ` boss health, reward and attack order for each of its three stages · `SKINS` each world's colors, obstacle look, `curve` (bendiness), `float` (jump length), `pat` (how often ordinary patterns appear) and `sig` (its own patterns) and `extra` (its own roadside props) · `drawRoadside()` the lamps, lanterns and beacons along each world's road · `drawTower()` / `buildWindowTex()` buildings · `TRAFFIC_CLOSE` how fast you catch traffic · `POWERS` entries starting `p_` are the prototypes · `NEAR_TYPES` what counts for close calls · `TUN_W` / `TUN_H` tunnel size.
 
@@ -328,6 +335,7 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 | Picking sounds (v0.16.3) | A separate picker page, one round at a time: direction first, then each sound, then balance | Adrian wants to choose each sound himself. The page plays a scripted run through the game's own mix, so options are judged in context, at matched levels. |
 | Stats page (v0.16.2) | Our own page at speeder-game.com/stats/ reading GoatCounter's API, not a Claude artifact | Adrian asked for an artifact, but artifacts can't reach outside sites, so it couldn't be live. The key lives only in Adrian's browser; the page shows nothing without it. Trade-off: the address is public (harmless without the key). |
 | Players view (v0.21.0) | Board opens on top 50 players by best run; Runs and Mine one tap away. Built by reading runs top-down (up to 300) and keeping each player's first | Adrian: more people are playing, so a few grinders shouldn't fill the board. No Firebase change. Trade-off: up to 300 reads per Players download instead of ~65 (kept 5 min on the device). If one day it reads too much, a per-player "best" list in Speeder's own Firebase project is the fix. |
+| Players unlimited (v0.28.0) | Players view and a standing card for every player, from one-entry-per-player lists; Runs view stays top 50 | Adrian: "everyone should feel good about completing a run", no limit, see where you are. Counting is cheap (1 read per 1,000 entries) so a place costs a few reads whatever it is; the Players view now costs ~56 reads instead of up to 300. Runs kept at 50 (Claude's call; Adrian said "idk"): a hall of fame of single runs, and saving every run would fill the database. Trade-off: a new rules block to paste, and a board reset now needs a new list name. |
 | Leaderboard reads (v0.6.3) | Reuse a recent download; only re-download after a run that could make the board | Free Firebase plan is ~50k reads/day, shared with ORBit. |
 | Built-in browsers (v0.6.3) | Detect TikTok/Instagram etc. and say "Open in browser" | They can't install the game, and the game is being shared on TikTok. |
 | Visual polish (v0.7) | Particles with flashes, shockwaves and debris; 3D enemies; glossy road on High only | Adrian wanted more polish. Heavier effects are tied to the graphics level so older phones skip them. |
@@ -417,6 +425,14 @@ Warp Run hooks: `SPEEDER.setMode('warp')`, `SPEEDER.WP` (run state: `loop`, `sec
 
 See `CHANGELOG.md` for a full session-by-session history.
 
+**Every player on the board (v0.28.0, 2026-12-04):** Adrian wants everyone to feel good after a run: no
+limit on the board, and see your place. Players view now unlimited (own lists, one entry per player), a
+standing card on every game-over screen, the three players above you on the ladder; Runs stays top 50.
+**Waiting on Adrian:** paste `firestore-rules-players.txt` into Firebase (Rules tab, just above the
+feedback block), then tap "Fill the Players boards from saved runs" on the stats page once. Until the
+rules are in, the game behaves exactly as v0.27. **Ask Adrian** how the card feels after a few runs, and
+watch `board/standing/...` and `board/more` on the stats page.
+
 **Chillsynth songs (v0.27.0, 2026-12-03):** Adrian shared his Spotify playlist "Synthwave Night
 Drive" and six favourites (HOME, c152, MoonlightFM, Foudroie, hushy): warm, dreamy, wobbly chillsynth.
 They're commercial releases, so none can go in the game; Claude pointed him to free alternatives
@@ -501,8 +517,7 @@ ready: raise `SOUND_RESET` to '4' with `SOUND_RESET_TO = true` and set the defau
 **Leaderboard by player (v0.21.0, 2026-11-26):**
 - Board opens on the top 50 players; filters on one slim line; list fills the screen. **Ask Adrian:**
   is the Players view what he wanted, and does "Mine" read clearly (it was "This device")?
-- Open question: game over still says "#N IN THE WORLD" counting runs, so it can differ from your
-  place in the Players view. Option: count players instead (costs reads) or say "#N run".
+- (Answered in v0.28.0: game over now counts players, once the Players rules are published.)
 
 **The Studio (v0.20.0, 2026-11-26):**
 - https://speeder-game.com/studio/. **Hidden since v0.20.1** (Adrian: the Lab is public, so not yet):

@@ -259,6 +259,19 @@
     color: var(--yellow);
     text-shadow: 0 0 10px var(--yellow);
   }
+  #over > * { flex-shrink: 0; }   /* v0.28.0: a tall game-over screen scrolls instead of squashing lines together */
+  .standing {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 7px 22px 8px; border: 1px solid rgba(41, 243, 255, 0.4); border-radius: 14px;
+    background: rgba(41, 243, 255, 0.07); box-shadow: 0 0 18px rgba(41, 243, 255, 0.15);
+    animation: celebrateIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  .st-label { font-size: 9px; letter-spacing: 0.3em; color: #9c88d8; }
+  .st-rank { font-weight: 800; font-size: clamp(26px, 8vw, 38px); line-height: 1.1; color: #bffcff; text-shadow: 0 0 12px var(--cyan); }
+  .st-of { font-size: 10.5px; letter-spacing: 0.14em; color: #fff; }
+  .st-of b { color: var(--yellow); font-weight: 800; }
+  .st-note { margin-top: 3px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; color: #cdbdf2; }
+  .st-note.up { color: var(--lime); }
   .stats {
     font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 15px;
@@ -446,6 +459,10 @@
   }
   .board-list li.me { color: var(--yellow); }
   .board-list li.top .rank { color: var(--yellow); }
+  .board-list li.gap, .board-list li.more { display: block; text-align: center; color: #9c88d8; padding: 6px 4px; }
+  .board-list li.gap { font-size: 18px; line-height: 1; border-bottom: 0; }
+  .board-list li.more .btn { min-height: 36px; width: 100%; }
+  .board-list li.me { background: rgba(255, 210, 60, 0.08); }
   .board-list .rank { color: #9c88d8; text-align: right; }
   .board-list .nm {
     text-align: left;
@@ -804,6 +821,13 @@
   </div>
   <div class="final" id="finalScore">0</div>
   <div class="newbest hidden" id="newBest">NEW BEST!</div>
+  <!-- v0.28.0: where this run leaves you among every player -->
+  <div class="standing hidden" id="standing" aria-live="polite">
+    <div class="st-label" id="stLabel">YOUR PLACE</div>
+    <div class="st-rank" id="stRank"></div>
+    <div class="st-of" id="stOf"></div>
+    <div class="st-note hidden" id="stNote"></div>
+  </div>
   <div class="stats" id="stats"></div>
   <div class="stack hidden" id="nameBox">
     <label for="nameInput" class="status">Put your name on the world leaderboard</label>
@@ -966,7 +990,7 @@
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="#04010c" stroke="#ff9d2e" stroke-width="1.5"/><path d="M17 30 V13 L31 10 V27" fill="none" stroke="#ffd23c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="30" r="3.5" fill="#ff9d2e"/><circle cx="28" cy="27" r="3.5" fill="#ff9d2e"/></svg><div class="htxt"><div class="hname">Experiment: Music</div><div>Music that <b>builds as you ride</b>. Pick the soundtrack on the Lab card. <b>Redline</b> (the default) starts low and dark with a heartbeat, adds the beat, the bass, claps, an arpeggio and then the hook <b>world by world</b>, and goes all in for the Warden. Its tempo <b>speeds up with you</b> until top speed, then stays there and keeps changing its riffs instead. Eleven more songs, each with its own sound and its own build: <b>Night Bloom</b>, <b>Coastline</b>, <b>Fogline</b>, <b>Slipstream</b>, <b>Mirrorball</b>, <b>Paper Lanterns</b>, <b>Furnace</b>, <b>Canopy</b>, <b>Insert Coin</b>, <b>Live Wire</b> and <b>Low Tide</b>. Listen to them all (and vote) from the link on the Lab&rsquo;s music card. <b>Sunset Drive</b> is the chill one: a different song each loop. They all change <b>on the beat</b> as you reach each world.</div><div class="hlim">Needs sound and music on in Settings</div></div></div>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 30 a14 14 0 1 1 28 0" fill="none" stroke="#29f3ff" stroke-width="2.5"/><path d="M22 30 L32 16" stroke="#ffd23c" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="30" r="3" fill="#fff"/></svg><div class="htxt"><div class="hname">Test setup</div><div>For trying things at speed without playing for 20 minutes first. <b>Start on</b> a later loop (faster, tougher, score multiplied) and switch on <b>Fully loaded</b> to begin with guns at level 8 and 2 shields. With the hyperlane on, <b>Start in a hyperlane</b> drops you straight into one.</div></div></div>
     <h3>Score</h3>
-<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5 l5 11 12 1 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -1 z" fill="none" stroke="#ffd23c" stroke-width="2" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">Points</div><div>You score for distance (faster = more), plus points for everything you destroy and AIR bonuses. Each mode has its own world leaderboard. It opens on the top 50 players (each player&rsquo;s best run); tap Runs to see the top 50 runs, where one player can hold several spots, or Mine for your best runs on this phone. Share a run to challenge a friend.</div></div></div>
+<div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 5 l5 11 12 1 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -1 z" fill="none" stroke="#ffd23c" stroke-width="2" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">Points</div><div>You score for distance (faster = more), plus points for everything you destroy and AIR bonuses. Each mode has its own world leaderboard. It opens on Players: every player with a name, each with their best run, as far down as you like to scroll, and it jumps to your own spot. After each run you see your place among all players. Tap Runs for the top 50 single runs (one player can hold several spots), or Mine for your best runs on this phone. Share a run to challenge a friend.</div></div></div>
     <h3 id="helpInstall">Put it on your Home Screen</h3>
     <p class="hnote">Speeder installs like an app: full screen, its own icon, and it works with no signal. It&rsquo;s free and there&rsquo;s no app store.</p>
 <div class="hrow"><svg class="hico" viewBox="0 0 44 44" aria-hidden="true"><rect x="13" y="4" width="18" height="36" rx="4" fill="none" stroke="#29f3ff" stroke-width="2"/><path d="M22 26 V14 M17 18 l5 -5 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="htxt"><div class="hname">iPhone and iPad</div><div>1. Open the game in <b>Safari</b> (Chrome works too).<br>2. Tap the <b>Share</b> button (the square with an arrow). On newer iPhones it&rsquo;s inside the <b>&bull;&bull;&bull;</b> menu next to the address.<br>3. Scroll down and tap <b>Add to Home Screen</b>. If you don&rsquo;t see it, tap <b>View More</b>.<br>4. Keep <b>Open as Web App</b> switched on if you see it, and tap <b>Add</b>. Play from the new icon.<br><i>On iPhone the home-screen app keeps its own save, so your name and best score in Safari don&rsquo;t move over: set your name again in Settings.</i></div></div></div>
@@ -1067,7 +1091,7 @@ const JUMP_G = 16;           // gravity while airborne
 const JUMP_VY = (JUMP_G * JUMP_T * JUMP_T / 2 - RAMP_H) / JUMP_T;   // launch speed that lands after JUMP_T
 const UNIT_M = 1.4;         // one world unit, in "meters", for display only
 const FONT = 'Orbitron, system-ui, -apple-system, sans-serif';
-const VERSION = '0.27.0';
+const VERSION = '0.28.0';
 
 // Game modes (v0.8). CLASSIC is the original endless run, exactly as it was in v0.7.7.
 // WARP RUN is the new one: five worlds with their own look and hazards, a warp gate
@@ -1105,6 +1129,13 @@ const FIREBASE_CONFIG = {
 };
 const SCORES = 'speeder_scores';
 const SCORES_WARP = 'speeder_warp_scores';   // Warp Run has its own world leaderboard
+// v0.28.0: the Players boards. One entry per player (their best run, under their player ID), with no
+// size limit, so every named player has a place and sees it after each run. The runs lists above stay
+// as they were (the Runs view and its top 50). Rules: firestore-rules-players.txt.
+// On a Warp board reset (W_BOARD_MIN_V), add a number to W_PLAYERS ('speeder_warp_players_2'):
+// an entry can only go up, so the old list can't start over. The rules already allow the new name.
+const PLAYERS = 'speeder_players';
+const W_PLAYERS = 'speeder_warp_players';
 // Warp Run's board only counts runs made on this version of the game or newer. Raise it
 // whenever the mode changes enough that old scores aren't a fair target any more: that
 // "resets" the board for everyone (older entries stay in the database, just hidden) and
@@ -1265,7 +1296,8 @@ function versionAtLeast(a, b) {
 // A Warp Run board reset (see W_BOARD_MIN_V): forget this device's Warp Run records once.
 (function () {
   if (storeGet('speeder.w.boardV') === W_BOARD_MIN_V) return;
-  for (const k of ['best', 'local', 'onlineBest', 'myRuns', 'worldTop', 'worldTopAt', 'topPlayers', 'topPlayersAt', 'hidden']) storeSet('speeder.w.' + k, '');
+  for (const k of ['best', 'local', 'onlineBest', 'myRuns', 'worldTop', 'worldTopAt', 'topPlayers', 'topPlayersAt', 'hidden',
+    'plBest', 'plBoard', 'plNear', 'plTotal', 'plOff', 'hiddenP']) storeSet('speeder.w.' + k, '');
   try {
     const waiting = JSON.parse(storeGet('speeder.pendingRuns') || '[]');
     if (Array.isArray(waiting)) storeSet('speeder.pendingRuns', JSON.stringify(waiting.filter((r) => r && r.mode !== 'warp')));
@@ -10927,6 +10959,7 @@ async function writeRun(run) {
     storeSet(modeKey('topPlayers', run.mode), JSON.stringify(next.slice(0, BOARD_N)));
   }
   setPending(pendingRuns().filter((r) => r.id !== run.id));
+  await writePlayer(run);   // v0.28.0: and your entry on the Players board, if this is your best (never throws)
 }
 
 // The current world top list. Also remembered on the device, so the "next to beat"
@@ -10991,6 +11024,123 @@ async function worldRank(score, mode) {
   }
 }
 
+// ---------- The Players boards (v0.28.0): every player, no limit ----------
+// One entry per player in PLAYERS / W_PLAYERS, under the player ID: their best run. It is written
+// along with a run that beats it (writeRun), and once for players who already had a best before
+// v0.28 (syncPlayer). Ranks come from counting (a count costs one read per 1,000 entries), so a
+// player at #4,000 costs no more to place than one at #4.
+// Until Adrian publishes the rules (firestore-rules-players.txt) the database turns these lists
+// down. Then everything works as before v0.28 (the Players view reads runs, ranks count runs) and
+// the game asks again after PL_RETRY.
+const PL_RETRY = 30 * 60 * 1000;
+const PL_TOTAL_AGE = 5 * 60 * 1000;   // reuse a count of all players this long
+const PL_NEAR = 2;                    // players shown just above and just below you, when you're past the top list
+const PL_LADDER = 3;                  // players just above your best, for the next run's ladder
+function plCol(mode) { return mode === 'warp' ? W_PLAYERS : PLAYERS; }
+function plBest(mode) { return parseInt(storeGet(modeKey('plBest', mode)) || '0', 10) || 0; }
+function plOff(mode) { return Date.now() < (parseInt(storeGet(modeKey('plOff', mode)) || '0', 10) || 0); }
+function plDenied(e, mode) {
+  if (!(e && e.code === 'permission-denied')) return false;
+  storeSet(modeKey('plOff', mode), String(Date.now() + PL_RETRY));
+  return true;
+}
+// hidden by moderation.txt: the player (a "player" line) or the run their entry came from
+function plHidden(r) { return modHidden(r) || (!!r.run && MOD.runs.has(r.run)); }
+function plRow(id, d) {
+  return { id, run: String(d.run || ''), name: cleanName(d.name), score: Number(d.score) || 0, dist: Number(d.dist) || 0, loop: Number(d.loop) || 0 };
+}
+function plKeep(id, d, mode) { return !plHidden({ id, run: String(d.run || '') }) && (mode !== 'warp' || versionAtLeast(d.v, W_BOARD_MIN_V)); }
+function plHiddenAbove(mode, score) { return readJSON(modeKey('hiddenP', mode), []).filter((x) => x > score).length; }
+function plStale(mode) { const c = readJSON(modeKey('plBoard', mode), null); if (c) { c.at = 0; storeSet(modeKey('plBoard', mode), JSON.stringify(c)); } }
+
+async function writePlayer(run) {
+  const mode = run.mode;
+  if (!SET.name || plOff(mode) || !(run.score > 0) || run.score < plBest(mode)) return false;
+  try {
+    const F = await firebase();
+    const { doc, setDoc, serverTimestamp } = F.fs;
+    const data = { name: SET.name, score: run.score, dist: run.dist || 0, kills: run.kills || 0, run: String(run.id || '').slice(0, 40), v: VERSION, ts: serverTimestamp() };
+    if (mode === 'warp') data.loop = run.loop || 1;
+    if (OWN_DB) data.t = run.t || Math.max(1, Math.ceil((run.dist || 0) / 180));
+    await dbCall(setDoc(doc(F.db, plCol(mode), playerId()), data));
+    const first = !plBest(mode);
+    storeSet(modeKey('plBest', mode), String(run.score));
+    plStale(mode);
+    if (first) track('board/players/joined/' + mode, 'Joined the ' + MODE_NAMES[mode] + ' Players board');
+    return true;
+  } catch (e) {
+    plDenied(e, mode);
+    return false;
+  }
+}
+// Players who had a best before v0.28 (or whose entry couldn't be written at the time): put it up.
+async function syncPlayer(mode) {
+  if (!SET.name || plOff(mode) || !boardLive(mode)) return;
+  const best = myRuns(mode)[0];
+  if (best && best.score > plBest(mode)) await writePlayer(Object.assign({ mode }, best));
+}
+
+async function plCount(mode, above) {
+  const F = await firebase();
+  const { collection, query, where, getCount } = F.fs;
+  const col = collection(F.db, plCol(mode));
+  const snap = await dbCall(getCount(above == null ? col : query(col, where('score', '>', above))));
+  return Number(snap.data().count) || 0;
+}
+async function plTotal(mode, fresh) {
+  const c = readJSON(modeKey('plTotal', mode), null);
+  if (!fresh && c && Date.now() - c.at < PL_TOTAL_AGE) return c.n;
+  const n = Math.max(0, (await plCount(mode)) - readJSON(modeKey('hiddenP', mode), []).length);
+  storeSet(modeKey('plTotal', mode), JSON.stringify({ n, at: Date.now() }));
+  return n;
+}
+// players with a best above this score (not counting hidden ones)
+async function plAbove(mode, score) { return Math.max(0, (await plCount(mode, score)) - plHiddenAbove(mode, score)); }
+// The few players just above (dir 'up') or below ('down') a score, nearest first.
+async function plNeighbours(mode, score, dir, n) {
+  const F = await firebase();
+  const { collection, query, where, orderBy, limit, getDocs } = F.fs;
+  const up = dir === 'up';
+  const snap = await dbCall(getDocs(query(collection(F.db, plCol(mode)), where('score', up ? '>' : '<', score), orderBy('score', up ? 'asc' : 'desc'), limit(n + 3))));
+  return snap.docs.filter((d) => d.id !== playerId() && plKeep(d.id, d.data(), mode)).slice(0, n).map((d) => plRow(d.id, d.data()));
+}
+
+// Where a finished run leaves you, for the card on the game-over screen. Returns null if the
+// Players board can't answer (not switched on yet, or offline).
+//   rank, total: your place (your best) among all players, or where this run would land if you
+//                have no name yet (would: true)
+//   up:          places gained by this run (a new best), joined: your first entry
+//   beat:        a run that isn't your best: how many players' bests it beats
+async function plStanding(run) {
+  const mode = run.mode;
+  if (plOff(mode)) return null;
+  try {
+    const best = SET.name ? plBest(mode) : 0;
+    const out = { mode };
+    if (!best) {   // no entry (yet): where would this run land?
+      out.would = true;
+      out.total = (await plTotal(mode)) + 1;
+      out.rank = (await plAbove(mode, run.score)) + 1;
+    } else {
+      const newBest = best === run.score && run.prevPl < run.score;
+      out.total = await plTotal(mode, newBest && !run.prevPl);
+      out.rank = (await plAbove(mode, best)) + 1;
+      if (newBest && run.prevPl) out.up = Math.max(0, (await plAbove(mode, run.prevPl)) - out.rank);   // (your new entry is above your old best: that's the -rank)
+      else if (newBest) out.joined = true;
+      else out.beat = Math.max(0, out.total - (await plAbove(mode, run.score)));   // (you're among those above it)
+      // the players just above you, for the next run's ladder
+      if (out.rank > 1) storeSet(modeKey('plNear', mode), JSON.stringify((await plNeighbours(mode, best, 'up', PL_LADDER)).map((r, i) => Object.assign(r, { rank: out.rank - 1 - i }))));
+      else storeSet(modeKey('plNear', mode), '[]');
+    }
+    out.total = Math.max(out.total, out.rank);
+    out.pct = Math.max(1, Math.ceil(out.rank / out.total * 100));
+    return out;
+  } catch (e) {
+    plDenied(e, mode);
+    return null;
+  }
+}
+
 // Scores that couldn't upload earlier get another try.
 async function retryPending() {
   if (!SET.name) return;
@@ -11007,6 +11157,7 @@ async function retryPending() {
       return;   // still offline
     }
   }
+  for (const m of ['warp', 'classic']) await syncPlayer(m);   // v0.28.0 (never throws)
 }
 
 // Changing your name re-saves your board entries under the new name.
@@ -11077,6 +11228,91 @@ async function fetchPlayers(maxAge, mode) {
   return players;
 }
 
+// v0.28.0: the Players view from the Players boards. The top BOARD_N, then "Show more" pages down
+// as far as anyone likes. If you're further down, your own spot is shown too: a gap, then the
+// players just above you, you, and those just below. Kept on the device like the other lists.
+// Returns { top, end, near, rank, total } or, while the Players board isn't switched on, { old: rows }.
+const PB = {};   // this session's cursor for "Show more", per mode: the last row's database entry
+async function fetchPlayerBoard(maxAge, mode) {
+  if (plOff(mode)) return { old: await fetchPlayers(maxAge, mode) };
+  const c = readJSON(modeKey('plBoard', mode), null);
+  if (maxAge && c && c.top && c.top.length && Date.now() - c.at < maxAge) return c;
+  try {
+    const F = await firebase();
+    await loadModeration();
+    const { collection, query, orderBy, limit, getDocs } = F.fs;
+    const extra = Math.min(30, (mode === 'warp' ? 5 : 0) + MOD.runs.size + 3 * MOD.players.length);
+    const n = BOARD_N + extra;
+    const snap = await dbCall(getDocs(query(collection(F.db, plCol(mode)), orderBy('score', 'desc'), limit(n))));
+    const top = [], hidden = [];
+    let last = null, full = false;
+    for (const d of snap.docs) {
+      if (!plKeep(d.id, d.data(), mode)) { hidden.push(Number(d.data().score) || 0); continue; }
+      if (top.length >= BOARD_N) { full = true; continue; }
+      top.push(Object.assign(plRow(d.id, d.data()), { rank: top.length + 1 }));
+      last = d;
+    }
+    storeSet(modeKey('hiddenP', mode), JSON.stringify(hidden));
+    PB[mode] = { last };
+    // (the end of the list: fewer entries came back than asked for, and none were left over)
+    const data = { top, end: snap.docs.length < n && !full, near: null, rank: 0, total: await plTotal(mode, true), at: Date.now() };
+    const mine = top.findIndex((r) => r.id === playerId());
+    const best = SET.name ? plBest(mode) : 0;
+    if (mine >= 0) data.rank = mine + 1;
+    else if (best > 0) {
+      data.rank = (await plAbove(mode, best)) + 1;
+      if (data.rank > top.length) {
+        const up = (await plNeighbours(mode, best, 'up', PL_NEAR)).reverse();
+        const down = await plNeighbours(mode, best, 'down', PL_NEAR);
+        const me = myRuns(mode)[0] || {};
+        data.near = up.map((r, i) => Object.assign(r, { rank: data.rank - up.length + i }))
+          .concat([{ id: playerId(), name: SET.name, score: best, dist: Number(me.dist) || 0, loop: Number(me.loop) || 0, rank: data.rank }])
+          .concat(down.map((r, i) => Object.assign(r, { rank: data.rank + 1 + i })));
+        data.near = data.near.filter((r) => r.rank > top.length);   // (never repeat a row of the top list)
+        if (!data.near.length) data.near = null;
+        storeSet(modeKey('plNear', mode), JSON.stringify(up.slice().reverse()));
+      }
+    }
+    data.total = Math.max(data.total, top.length, data.rank);
+    storeSet(modeKey('plBoard', mode), JSON.stringify(data));
+    track('board-download/players');
+    return data;
+  } catch (e) {
+    if (plDenied(e, mode)) return { old: await fetchPlayers(maxAge, mode) };
+    throw e;
+  }
+}
+// "Show more": the next BOARD_N players below the top list. When the list reaches your own spot,
+// the two parts join up.
+async function morePlayers(mode) {
+  const data = readJSON(modeKey('plBoard', mode), null);
+  if (!data || !data.top || data.end) return data;
+  const F = await firebase();
+  const { collection, query, orderBy, limit, startAfter, getDocs } = F.fs;
+  const lastRow = data.top[data.top.length - 1];
+  // the entry itself when this session read it; otherwise its score (a tie at exactly that score could be skipped)
+  const cursor = PB[mode] && PB[mode].last && PB[mode].last.id === lastRow.id ? PB[mode].last : lastRow.score;
+  const snap = await dbCall(getDocs(query(collection(F.db, plCol(mode)), orderBy('score', 'desc'), startAfter(cursor), limit(BOARD_N))));
+  const seen = new Set(data.top.map((r) => r.id));
+  let last = PB[mode] && PB[mode].last;
+  for (const d of snap.docs) {
+    last = d;
+    if (seen.has(d.id) || !plKeep(d.id, d.data(), mode)) continue;
+    seen.add(d.id);
+    data.top.push(Object.assign(plRow(d.id, d.data()), { rank: data.top.length + 1 }));
+  }
+  PB[mode] = { last: data.top.length && last && last.id === data.top[data.top.length - 1].id ? last : null };
+  data.end = snap.docs.length < BOARD_N;
+  // reached your own spot (or gone past where it should be): the list now carries on from the top
+  const mine = data.top.findIndex((r) => r.id === playerId());
+  if (mine >= 0) data.rank = mine + 1;
+  const myScore = data.near ? (data.near.find((r) => r.id === playerId()) || {}).score || 0 : 0;
+  if (data.near && (data.end || mine >= 0 || data.top[data.top.length - 1].score < myScore)) data.near = null;
+  storeSet(modeKey('plBoard', mode), JSON.stringify(data));
+  track('board/more', 'Leaderboard: Show more players');
+  return data;
+}
+
 let boardTab = 'players';     // 'players' | 'runs' | 'local' (v0.21.0; was 'world' | 'local')
 let boardMode = SET.mode;     // which mode's leaderboard is on screen
 function boardFor(mode) { return mode === 'lab' ? homeMode : mode; }   // (the Lab has no leaderboard of its own)
@@ -11088,12 +11324,31 @@ function renderRows(rows, mine, highlightId) {
   list.scrollTop = 0;
   rows.forEach((r, i) => {
     const li = document.createElement('li');
+    if (r.gap) {   // v0.28.0: between the top list and your own spot
+      li.className = 'gap';
+      li.textContent = '\u22EE';
+      list.appendChild(li);
+      return;
+    }
+    if (r.more) {  // v0.28.0: "Show more" at the bottom of the top list
+      li.className = 'more';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ghost';
+      b.id = 'boardMore';
+      b.textContent = 'Show ' + BOARD_N + ' more';
+      b.addEventListener('click', r.more);
+      li.appendChild(b);
+      list.appendChild(li);
+      return;
+    }
+    const n = r.rank || i + 1;
     if (mine && isMine(r.id)) li.classList.add('me');
     if (highlightId && r.id === highlightId) li.classList.add('fresh');
-    if (i < 3) li.classList.add('top');
+    if (n <= 3) li.classList.add('top');
     const rank = document.createElement('span');
     rank.className = 'rank';
-    rank.textContent = String(i + 1);
+    rank.textContent = n.toLocaleString();
     const nm = document.createElement('span');
     nm.className = 'nm';
     nm.textContent = showName(r.name) || '???';
@@ -11108,8 +11363,8 @@ function renderRows(rows, mine, highlightId) {
     li.append(rank, nm, sc);
     list.appendChild(li);
   });
-  const fresh = list.querySelector('.fresh');
-  if (fresh && fresh.scrollIntoView) fresh.scrollIntoView({ block: 'nearest' });
+  const fresh = list.querySelector('.fresh') || (rows.some((r) => r.gap) && list.querySelector('.me'));
+  if (fresh && fresh.scrollIntoView) fresh.scrollIntoView({ block: rows.some((r) => r.gap) ? 'center' : 'nearest' });
 }
 
 async function loadBoard(tab) {
@@ -11134,7 +11389,15 @@ async function loadBoard(tab) {
   status.textContent = 'Loading the ' + mname + ' world leaderboard…';
   try {
     await retryPending();
-    const rows = players ? await fetchPlayers(TOP_AGE_PLAYERS, mode) : await fetchTop(TOP_AGE_BOARD, mode);
+    let rows;
+    if (players) {
+      const pb = await fetchPlayerBoard(TOP_AGE_PLAYERS, mode);
+      if (req !== boardReq) return;
+      if (!pb.old) { showPlayerBoard(pb, mode); return; }
+      rows = pb.old;   // (the Players board isn't switched on yet: players worked out from runs, as before v0.28)
+    } else {
+      rows = await fetchTop(TOP_AGE_BOARD, mode);
+    }
     if (req !== boardReq) return;
     renderRows(rows, true, lastRun && lastRun.mode === mode && lastRun.id);
     const myAt = rows.findIndex((r) => isMine(r.id));
@@ -11151,6 +11414,35 @@ async function loadBoard(tab) {
     status.textContent = !boardLive(mode) && e && e.code === 'permission-denied'
       ? 'The Warp Run world board isn’t switched on yet, so this shows your runs on this device. Your scores are kept and will upload once it is.'
       : 'Can’t reach the world leaderboard right now, so this shows your runs on this device.';
+  }
+}
+
+// v0.28.0: the Players board (every player): the top list, "Show more", and your own spot
+function showPlayerBoard(pb, mode, keepScroll) {
+  const list = $('boardList');
+  const y = list.scrollTop;
+  const items = pb.top.slice();
+  if (!pb.end) items.push({ more: () => showMorePlayers(mode) });
+  if (pb.near) items.push({ gap: true }, ...pb.near);
+  renderRows(items, true);
+  if (keepScroll) list.scrollTop = y;
+  const mname = MODE_NAMES[mode];
+  const total = Math.max(pb.total || 0, pb.top.length);
+  let msg = !total ? 'No scores yet. Be the first!' : total.toLocaleString() + ' ' + mname + (total === 1 ? ' player' : ' players') + ' in the world.';
+  if (total && pb.rank) msg += ' You’re #' + pb.rank.toLocaleString() + (pb.rank / total <= 0.5 ? ' · top ' + Math.max(1, Math.ceil(pb.rank / total * 100)) + '%' : '') + '.';
+  else if (total) msg += SET.name ? ' Finish a run to join them.' : ' Finish a run and add your name to join them.';
+  $('boardStatus').textContent = msg;
+}
+async function showMorePlayers(mode) {
+  const b = $('boardMore');
+  if (b) { b.disabled = true; b.textContent = 'Loading…'; }
+  const req = boardReq;
+  try {
+    const pb = await morePlayers(mode);
+    if (req !== boardReq || !pb) return;
+    showPlayerBoard(pb, mode, true);
+  } catch (e) {
+    if (b) { b.disabled = false; b.textContent = 'Couldn’t load. Try again'; }
   }
 }
 
@@ -11194,6 +11486,12 @@ function buildLadder() {
   top.forEach((r, i) => {
     if (r.score > 0 && !isMine(r.id)) L.push({ score: r.score, label: '#' + (i + 1) + ' ' + (r.name || '???'), color: i === 0 ? COLORS.yellow : '#cbb7ff', kind: i === 0 ? 'record' : 'world' });
   });
+  // v0.28.0: the players just above your place on the Players board, so there's always someone near to pass
+  const near = readJSON(modeKey('plNear', G.mode), []);
+  const lowest = top.length ? Number(top[top.length - 1].score) || 0 : 0;
+  if (Array.isArray(near)) for (const r of near) {
+    if (r && r.score > 0 && r.rank > BOARD_N && r.id !== playerId() && (!lowest || r.score < lowest)) L.push({ score: r.score, label: '#' + r.rank + ' ' + (r.name || '???'), color: '#cbb7ff', kind: 'world' });
+  }
   if (G.best > 0) L.push({ score: G.best, label: 'YOUR BEST', color: COLORS.yellow, kind: 'best' });
   if (CHALLENGE && (CHALLENGE.mode || 'classic') === G.mode) L.push({ score: CHALLENGE.score, label: 'BEAT ' + CHALLENGE.name, color: COLORS.pink, kind: 'challenge' });
   L.sort((x, y) => x.score - y.score);
@@ -11959,7 +12257,9 @@ function celebrate(run) {
   if (rank === 1) { title = mode + ' WORLD RECORD!'; cls = 'gold'; level = 3; }
   else if (rank && rank <= 3) { title = '#' + rank + ' IN ' + mode + '!'; cls = 'gold'; level = 2; }
   else if (rank && rank <= BOARD_N) { title = '#' + rank + ' IN ' + mode + '!'; cls = 'cyan'; level = 2; }
+  else if (run.isBest && run.topPct && run.topPct <= 10) { title = 'TOP ' + run.topPct + '% IN ' + mode + '!'; cls = 'yellow'; level = 1; sub = 'and a new personal best'; }   // v0.28.0
   else if (run.isBest) { title = 'NEW PERSONAL BEST!'; cls = 'yellow'; level = 1; }
+  else if (run.runRank && !rank) { title = 'TOP ' + BOARD_N + ' RUN!'; cls = 'cyan'; level = 1; sub = '#' + run.runRank + ' on the ' + mode + ' runs board'; }   // v0.28.0 (your place among players is on the card below)
   if (level >= 2) sub = [rank === 1 ? '' : mode + ' world leaderboard', run.isBest ? 'and a new personal best' : ''].filter(Boolean).join(' · ');
   if (run.beatChallenge) sub = (sub ? sub + ' · ' : '') + 'you beat ' + run.beatChallenge + '!';
   if (!title && run.beatChallenge) { title = 'CHALLENGE BEATEN!'; cls = 'pink'; level = 1; sub = 'you beat ' + run.beatChallenge + '!'; }
@@ -12023,6 +12323,7 @@ function showOver() {
   $('finalScore').textContent = score.toLocaleString();
   $('newBest').classList.toggle('hidden', !run.isBest);
   $('celebrate').classList.add('hidden');
+  $('standing').classList.add('hidden');
   $('wrecked').classList.remove('small');
   const dist = (run.dist / 1000).toFixed(2);
   $('stats').innerHTML =
@@ -12061,6 +12362,7 @@ function showOver() {
 }
 
 // Where does this run land in the world? Upload it if it makes the board (or is your best).
+// v0.28.0: and, for every run, where it leaves you among all players (the standing card).
 async function checkRun(run, statusEl) {
   const say = (t) => { if (statusEl && lastRun === run) statusEl.textContent = t; };
   if (run.score <= 0) return;
@@ -12068,6 +12370,7 @@ async function checkRun(run, statusEl) {
     say(run.unranked === 'dev' ? 'Test tools are on, so this run stays off the world leaderboard.' : 'This run didn’t pass the fair-play check, so it stays off the world leaderboard.');
     return;
   }
+  if (run.prevPl == null) run.prevPl = SET.name ? plBest(run.mode) : 0;   // your Players-board best before this run
   say('Checking the world leaderboard…');
   let rows = null;
   let off = false;   // true when Warp Run's world board hasn't been switched on yet
@@ -12075,12 +12378,14 @@ async function checkRun(run, statusEl) {
   if (lastRun !== run) return;
   if (rows) {
     const above = rows.filter((r) => r.id !== run.id && (Number(r.score) || 0) >= run.score).length;
-    run.rank = above < BOARD_N ? above + 1 : 0;
-    if (run.rank) track('board/top' + BOARD_N, 'Run made the world top ' + BOARD_N);
+    run.runRank = above < BOARD_N ? above + 1 : 0;   // place among the top runs (the Runs view)
+    if (run.runRank) track('board/top' + BOARD_N, 'Run made the world top ' + BOARD_N);
+    // With the Players board on, "#N in the world" means your place among players (set by showStanding).
+    if (plOff(run.mode)) run.rank = run.runRank;
   }
   celebrate(run);
   makeShareCard(run);
-  const qualifies = run.rank > 0 || run.score > onlineBest(run.mode);
+  const qualifies = run.runRank > 0 || run.score > onlineBest(run.mode);
   if (!rows) {
     if (SET.name && qualifies) setPending(pendingRuns().concat([run]));
     if (off) say('The Warp Run world board isn’t switched on yet. Your score is kept on this device' + (SET.name ? ' and will upload once it is.' : '.'));
@@ -12088,10 +12393,14 @@ async function checkRun(run, statusEl) {
     return;
   }
   if (!SET.name) {
-    say(run.rank ? 'Add your name to claim spot #' + run.rank + ' on the ' + MODE_NAMES[run.mode] + ' leaderboard!' : 'Add your name to join the ' + MODE_NAMES[run.mode] + ' world leaderboard.');
+    say('Add your name to join the ' + MODE_NAMES[run.mode] + ' world leaderboard.');
+    if (await showStanding(run)) say('');   // (the card and the name box already say it)
+    else if (run.runRank) say('Add your name to claim spot #' + run.runRank + ' on the ' + MODE_NAMES[run.mode] + ' leaderboard!');
     return;
   }
   if (!qualifies) {
+    say('');
+    if (await showStanding(run)) return;
     const r = await worldRank(run.score, run.mode);
     say(r ? 'That’s #' + r.toLocaleString() + ' in the world for ' + MODE_NAMES[run.mode] + '. Top ' + BOARD_N + ' needs ' + (Number(rows[rows.length - 1].score) + 1).toLocaleString() + '.' : '');
     return;
@@ -12099,6 +12408,7 @@ async function checkRun(run, statusEl) {
   say('Saving to the ' + MODE_NAMES[run.mode] + ' world leaderboard…');
   try {
     await writeRun(run);
+    if (await showStanding(run)) { say('Saved as ' + SET.name + '.'); return; }
     if (run.rank) say('Saved as ' + SET.name + '. You’re #' + run.rank + ' in the world for ' + MODE_NAMES[run.mode] + '!');
     else {
       const r = await worldRank(run.score, run.mode);
@@ -12112,6 +12422,42 @@ async function checkRun(run, statusEl) {
     setPending(pendingRuns().concat([run]));
     say('Couldn’t save to the world leaderboard just now. Your score is kept and will upload later.');
   }
+}
+
+// v0.28.0: the standing card. Every finished run says where you are among all players: your place,
+// how many there are, the top % you're in, and what this run did (places gained, or how many
+// players' bests it beat). Returns false when the Players board can't answer (then the old line shows).
+async function showStanding(run) {
+  const st = await plStanding(run);
+  if (!st || lastRun !== run) return false;
+  run.place = st;
+  const mname = MODE_NAMES[run.mode];
+  const fmt = (n) => n.toLocaleString();
+  const top = st.rank / st.total <= 0.5;
+  $('stLabel').textContent = st.would ? 'THIS RUN WOULD BE' : 'YOUR PLACE · ' + mname.toUpperCase();
+  $('stRank').textContent = '#' + fmt(st.rank);
+  $('stOf').innerHTML = 'OF ' + fmt(st.total) + ' PLAYERS' + (st.rank === 1 ? ' · <b>WORLD #1</b>' : top ? ' · <b>TOP ' + st.pct + '%</b>' : '');
+  let note = '', up = false;
+  if (st.would) note = 'Add your name to take your place.';
+  else if (st.up > 0) { note = '▲ Up ' + fmt(st.up) + (st.up === 1 ? ' place!' : ' places!'); up = true; }
+  else if (st.joined) { note = 'Welcome to the board!'; up = true; }
+  else if (st.beat > 0) note = 'This run beat ' + fmt(st.beat) + (st.beat === 1 ? ' player’s best.' : ' players’ bests.');
+  else if (st.rank === 1) note = 'Still the one to beat.';
+  else if (st.rank === st.total) note = 'Every run from here moves you up.';
+  if (!note && !top) note = 'Ahead of ' + fmt(st.total - st.rank) + (st.total - st.rank === 1 ? ' player.' : ' players.');
+  $('stNote').textContent = note;
+  $('stNote').classList.toggle('hidden', !note);
+  $('stNote').classList.toggle('up', up);
+  $('standing').classList.remove('hidden');
+  // a new best: your place among players is this run's place in the world (celebration, share card)
+  if (!st.would && (st.up > 0 || st.joined) && run.isBest) {
+    run.rank = st.rank <= BOARD_N ? st.rank : 0;
+    run.topPct = st.pct;
+    celebrate(run);
+    makeShareCard(run);
+  }
+  track('board/standing/' + (st.would ? 'would' : st.up > 0 ? 'up' : st.joined ? 'joined' : 'same') + '/top-' + (st.pct <= 1 ? '1' : st.pct <= 10 ? '10' : st.pct <= 25 ? '25' : st.pct <= 50 ? '50' : '100'), 'Standing shown after a run');
+  return true;
 }
 
 function saveNameAndScore() {
@@ -12146,6 +12492,7 @@ function shareText(run) {
   const mode = MODE_NAMES[run.mode] || 'Classic';
   if (run.rank === 1) return 'I just set the ' + mode + ' WORLD RECORD on SPEEDER: ' + sc + ' points! Come beat me:';
   if (run.rank) return 'I’m #' + run.rank + ' in the world in SPEEDER’s ' + mode + ' mode with ' + sc + ' points. Can you beat me?';
+  if (run.topPct && run.topPct <= 25) return 'I’m in the top ' + run.topPct + '% of SPEEDER’s ' + mode + ' players with ' + sc + ' points. Can you beat me?';   // v0.28.0
   if (run.mode === 'warp') return 'I scored ' + sc + ' in SPEEDER’s Warp Run (reached loop ' + run.loop + '). Can you beat me?';
   return 'I scored ' + sc + ' in SPEEDER’s Classic mode (' + (run.dist / 1000).toFixed(1) + ' km). Can you beat me?';
 }
@@ -12180,6 +12527,7 @@ function cardHeadline(run) {
   const mname = MODES[run.mode] || 'CLASSIC';
   if (run.rank === 1) return { text: mname + ' WORLD RECORD', color: '#ffd23c' };
   if (run.rank) return { text: '#' + run.rank + ' IN THE WORLD · ' + mname, color: run.rank <= 3 ? '#ffd23c' : '#29f3ff' };
+  if (run.topPct && run.topPct <= 25) return { text: 'TOP ' + run.topPct + '% · ' + mname, color: '#29f3ff' };   // v0.28.0
   if (run.isBest) return { text: 'NEW PERSONAL BEST', color: '#ffd23c' };
   return null;
 }
@@ -12273,9 +12621,8 @@ function drawShareCard(run) {
     // headline
     let head = '', hc = '#29f3ff';
     const mname = MODES[run.mode] || 'CLASSIC';
-    if (run.rank === 1) { head = mname + ' WORLD RECORD'; hc = '#ffd23c'; }
-    else if (run.rank) { head = '#' + run.rank + ' IN THE WORLD · ' + mname; hc = run.rank <= 3 ? '#ffd23c' : '#29f3ff'; }
-    else if (run.isBest) { head = 'NEW PERSONAL BEST'; hc = '#ffd23c'; }
+    const ch = cardHeadline(run);   // (v0.28.0: the same headline as the card on the artwork)
+    if (ch) { head = ch.text; hc = ch.color; }
     if (head) {
       g.font = '800 64px ' + FONT;
       const hw0 = g.measureText(head).width;

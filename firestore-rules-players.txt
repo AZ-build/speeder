@@ -1,0 +1,36 @@
+    // ---- Speeder: Players boards (new in Speeder v0.28) ----
+    // One entry per player: their best run, saved under the player's own ID, so nobody can hold
+    // two spots, and an entry can only go up. No size limit: every named player gets a place.
+    // Anyone can read. Covers speeder_players (Classic) and speeder_warp_players (Warp Run), plus
+    // numbered lists for future board resets (speeder_warp_players_2, ...), so a reset needs no new rules.
+    match /{board}/{playerId} {
+      allow read: if isPlayersBoard(board);
+      allow create: if isPlayersBoard(board) && validPlayer(board, playerId);
+      allow update: if isPlayersBoard(board) && validPlayer(board, playerId)
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+
+      function isPlayersBoard(b) {
+        return b.matches('^speeder_(warp_)?players(_[0-9]+)?$');
+      }
+      function validPlayer(b, id) {
+        let d = request.resource.data;
+        let warp = b.matches('^speeder_warp_.*');
+        return id.matches('^p[a-z0-9]{19}$')
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
+          && d.dist is int && d.dist >= 0
+          && d.kills is int && d.kills >= 0
+          && d.run is string && d.run.size() <= 40
+          && d.v is string && d.v.size() <= 12
+          && d.ts == request.time
+          && ((warp
+               && d.keys().hasOnly(['name', 'score', 'dist', 'kills', 'loop', 'run', 'v', 'ts'])
+               && d.loop is int && d.loop >= 1 && d.loop <= 99
+               && d.score is int && d.score >= 0 && d.score < 1000000000
+               && d.score <= (d.dist * 8 + d.kills * 3000 + 100000) * d.loop)
+           || (!warp
+               && d.keys().hasOnly(['name', 'score', 'dist', 'kills', 'run', 'v', 'ts'])
+               && d.score is int && d.score >= 0 && d.score < 100000000
+               && d.score <= d.dist * 8 + d.kills * 3000 + 100000));
+      }
+    }

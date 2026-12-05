@@ -29,6 +29,9 @@ actually working on right now?
 - [ ] **Adrian:** play v0.9 and say how these feel: the gates, the boss, 40 s per world, the rail limit
 - [ ] **Adrian (optional):** delete the two v0.8 test entries in the Firebase console (they're already hidden from the board)
 - [ ] Check v0.9's frame rate on a real mid-range phone (new buildings and roadside props)
+- [x] v0.28.0: Players board with no limit, standing card after every run, players near you on the ladder (Runs stays top 50)
+- [ ] **Adrian:** paste `firestore-rules-players.txt` into Firebase (Rules tab, above the feedback block) and Publish
+- [ ] **Adrian:** then tap "Fill the Players boards from saved runs" on the stats page, once
 
 ---
 

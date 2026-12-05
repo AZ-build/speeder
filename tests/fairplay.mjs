@@ -32,8 +32,11 @@ export function serverTimestamp() { return 'TS'; }
 export async function addDoc(c, data) { const id = 'n' + (W.__FS.writes.length + 1); W.__FS.writes.push({ col: c.name, id, data }); (W.__FS[c.name] = W.__FS[c.name] || {})[id] = data; return { id }; }
 export async function updateDoc(ref, data) { W.__FS.writes.push({ col: ref.name, id: ref.id, data, update: true }); Object.assign(W.__FS[ref.name][ref.id], data); }
 export async function deleteDoc(ref) { W.__FS.writes.push({ col: ref.name, id: ref.id, del: true }); delete W.__FS[ref.name][ref.id]; }
-export async function setDoc(ref, data) { W.__FS.writes.push({ col: ref.name, id: ref.id, data }); W.__FS[ref.name][ref.id] = data; }
-function rows(q) { return Object.entries(W.__FS[q.name]).map(([id, d]) => ({ id, d })).sort((a, b) => b.d.score - a.d.score); }
+// (a list the stand-in doesn't have, like the v0.28 Players boards here, answers as the real database
+// does before its rules are published: permission-denied)
+function deny(name) { if (!W.__FS[name]) throw Object.assign(new Error('denied'), { code: 'permission-denied' }); }
+export async function setDoc(ref, data) { deny(ref.name); W.__FS.writes.push({ col: ref.name, id: ref.id, data }); W.__FS[ref.name][ref.id] = data; }
+function rows(q) { deny(q.name); return Object.entries(W.__FS[q.name]).map(([id, d]) => ({ id, d })).sort((a, b) => b.d.score - a.d.score); }
 export async function getDocs(q) { W.__FS.reads = (W.__FS.reads || 0) + 1; W.__FS.lastLimit = q.limit; let r = rows(q); if (q.after) r = r.slice(r.findIndex((x) => x.id === q.after) + 1); return { docs: r.slice(0, q.limit || 999).map((r) => ({ id: r.id, data: () => r.d })) }; }
 export async function getCount(q) { return { data: () => ({ count: rows(q).filter((r) => r.d.score > q.gt).length }) }; }
 `;
@@ -196,6 +199,28 @@ const seedRows = () => ({
   ok('stats: hidden run left out and counted', !rows.some((r) => /CHEATER/.test(r)) && /hidden by moderation/.test(txt), rows.join(' | '));
   ok('stats: Copy ID buttons', (await page.$$('#boardsBody button.chip')).length >= 3);
   ok('stats: no script errors', errors.length === 0, errors.join(' | '));
+  await browser.close();
+}
+
+// 5b. v0.28.0: the stats page's one-time "Fill the Players boards": each player's best saved run,
+// hidden runs left out, players already there only raised, never lowered
+{
+  const seed = seedRows();
+  seed.speeder_scores[ID(1) + '_aab'] = { name: 'ACE', score: 50000, dist: 5000, kills: 1, v: '0.16.7' };   // ACE's second run: not his best
+  seed.speeder_players = { [ID(4)]: { name: 'BOB', score: 99000, dist: 9900, kills: 1, run: ID(4) + '_old', v: '0.27.0' } };   // BOB already higher
+  seed.speeder_warp_players = {};
+  const { browser, page, errors } = await openGame('', { path: 'stats/index.html', seed, moderation: ID(3) + '_ccc\n', storage: { 'speeder.stats.key': 'test-key' } });
+  await page.waitForTimeout(3000);
+  const btn = await page.$('text=Fill the Players boards from saved runs');
+  ok('stats fill: button is there', !!btn);
+  if (btn) { await btn.click(); await page.waitForTimeout(2500); }
+  const r = await page.evaluate(() => ({ pl: window.__FS.speeder_players, txt: document.getElementById('boardsBody').textContent }));
+  ok('stats fill: each player once, with their best run', r.pl[ID(1)] && r.pl[ID(1)].score === 90000 && r.pl[ID(1)].run === ID(1) + '_aaa' && r.pl[ID(2)] && r.pl[ID(2)].score === 80000, JSON.stringify(r.pl));
+  ok('stats fill: hidden run left out', !r.pl[ID(3)], JSON.stringify(r.pl[ID(3)]));
+  ok('stats fill: a higher entry is never lowered', r.pl[ID(4)].score === 99000, JSON.stringify(r.pl[ID(4)]));
+  ok('stats fill: fields the rules allow', r.pl[ID(1)] && Object.keys(r.pl[ID(1)]).sort().join(',') === 'dist,kills,name,run,score,ts,v', r.pl[ID(1)] && Object.keys(r.pl[ID(1)]).join(','));
+  ok('stats fill: says what it did', /Done\. Warp Run: read 0 runs.*Classic: read 5 runs from 3 players; added 2\. 3 on the board now\./.test(r.txt), (r.txt.match(/Done\..*/) || [''])[0].slice(0, 200));
+  ok('stats fill: no script errors', errors.length === 0, errors.join(' | '));
   await browser.close();
 }
 

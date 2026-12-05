@@ -63,6 +63,36 @@ service cloud.firestore {
       }
     }
   
+    // ---- Players boards (v0.28): one entry per player, their best run, under their player ID ----
+    // (also numbered lists for future board resets: speeder_warp_players_2, ...)
+    match /{board}/{playerId} {
+      allow read: if isPlayersBoard(board);
+      allow create: if isPlayersBoard(board) && validPlayer(board, playerId);
+      allow update: if isPlayersBoard(board) && validPlayer(board, playerId)
+        && request.resource.data.score >= resource.data.score;
+      allow delete: if false;
+
+      function isPlayersBoard(b) {
+        return b.matches('^speeder_(warp_)?players(_[0-9]+)?$');
+      }
+      function validPlayer(b, id) {
+        let d = request.resource.data;
+        let warp = b.matches('^speeder_warp_.*');
+        return id.matches('^p[a-z0-9]{19}$')
+          && goodName(d.name) && goodRun(d)
+          && d.run is string && d.run.size() <= 40
+          && ((warp
+               && d.keys().hasOnly(['name', 'score', 'dist', 'kills', 'loop', 'run', 't', 'v', 'ts'])
+               && d.loop is int && d.loop >= 1 && d.loop <= 99
+               && d.score < 1000000000
+               && d.score <= (d.dist * 8 + d.kills * 3000 + 100000) * d.loop)
+           || (!warp
+               && d.keys().hasOnly(['name', 'score', 'dist', 'kills', 'run', 't', 'v', 'ts'])
+               && d.score < 100000000
+               && d.score <= d.dist * 8 + d.kills * 3000 + 100000));
+      }
+    }
+
     // ---- Speeder: player feedback (new in Speeder v0.19) ----
     // Anyone playing can send a note (create only). Only Adrian can read, mark done or delete
     // them, from https://speeder-game.com/stats/ after signing in with Google there.
